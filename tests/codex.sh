@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Test local installation without changing the user's Codex config or contacting Mission Hub.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+scratch=$(mktemp -d)
+trap 'rm -rf "$scratch"' EXIT
+export CODEX_HOME="$(cd "$scratch" && pwd -P)"
+
+codex plugin marketplace add .
+codex plugin add mission-hub@plugin-marketplace
+codex plugin list --marketplace plugin-marketplace --json > "$scratch/plugins.json"
+codex mcp list --json > "$scratch/mcp.json"
+python3 - "$CODEX_HOME" <<'PY'
+import json
+import sys
+from pathlib import Path
+
+home = Path(sys.argv[1])
+plugins = json.loads((home / "plugins.json").read_text())["installed"]
+plugin = next(p for p in plugins if p["pluginId"] == "mission-hub@plugin-marketplace")
+assert plugin["enabled"]
+servers = json.loads((home / "mcp.json").read_text())
+server = next(s for s in servers if s["name"] == "mission-hub")
+assert server["enabled"]
+root = home / "plugins/cache/plugin-marketplace/mission-hub" / plugin["version"]
+assert server["transport"]["args"] == [str(root / "bin/start.sh"), "mcp", "codex"]
+for skill in ("mission", "project", "task", "worklog"):
+    assert (root / "skills" / skill / "SKILL.md").is_file()
+PY
+
+export MISSION_AUTH_BIN=/bin/echo
+for root in "$CODEX_HOME"/plugins/cache/plugin-marketplace/mission-hub/*; do
+  [[ "$(bash "$root/bin/start.sh" mcp)" == "mcp codex" ]]
+  [[ "$(bash "$root/hooks/load-project.sh" codex)" == "project-hook codex" ]]
+done
+[[ "$(bash plugins/mission-hub/bin/start.sh mcp)" == "mcp" ]]

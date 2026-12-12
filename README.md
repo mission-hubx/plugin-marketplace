@@ -27,10 +27,12 @@ claude plugin install mission-hub@plugin-marketplace
 ### Codex
 
 ```bash
-git clone https://github.com/mission-hubx/plugin-marketplace
-codex plugin marketplace add <克隆目录>
+codex plugin marketplace add mission-hubx/plugin-marketplace
 codex plugin add mission-hub@plugin-marketplace
+codex plugin list --marketplace plugin-marketplace
 ```
+
+本地开发时，在市场仓库根目录用 `codex plugin marketplace add .` 替换第一条命令。安装后重启 Codex，通过插件页面的 **Setup** 或输入 `$mission login` 登录。需要自动加载项目规则时，请审核并信任 SessionStart Hook。
 
 ### Antigravity / ZCode
 
@@ -38,5 +40,5 @@ codex plugin add mission-hub@plugin-marketplace
 
 ## 维护
 
-- 新插件放入 `plugins/<plugin-name>/`，并在 `.vali-plugin/marketplace.json` 与 `.claude-plugin/marketplace.json` 的 `plugins` 数组中追加条目。
-- 更新插件版本时同步修改插件自身清单与两个 marketplace.json 的 `version`。
+- 新插件放入 `plugins/<plugin-name>/`，并在 `.agents/plugins/marketplace.json`（Codex）、`.vali-plugin/marketplace.json` 与 `.claude-plugin/marketplace.json` 的 `plugins` 数组中追加条目。
+- 更新插件版本时同步修改插件自身清单与 Vali、Claude Code 市场清单的 `version`。Codex 从插件根目录的 `plugin.json` 读取版本。

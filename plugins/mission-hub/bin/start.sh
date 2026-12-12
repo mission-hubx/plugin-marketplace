@@ -5,7 +5,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 
-if [[ "$#" == 1 && "$1" == "mcp" && "$SCRIPT_DIR" == "${CODEX_HOME:-$HOME/.codex}/plugins/cache/mission-hub/"* ]]; then
+if [[ "$#" == 1 && "$1" == "mcp" && "$SCRIPT_DIR" == "${CODEX_HOME:-$HOME/.codex}/plugins/cache/"*/mission-hub/*/bin ]]; then
   set -- mcp codex
 fi
 

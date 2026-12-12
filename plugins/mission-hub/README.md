@@ -40,12 +40,12 @@ Claude Code 安装后在会话中运行 `/mission-hub:mission setup`。
 ### Codex
 
 ```bash
-codex plugin marketplace add luobintianya/mission-hub
-codex plugin add mission-hub@mission-hub
-codex plugin list --marketplace mission-hub
+codex plugin marketplace add mission-hubx/plugin-marketplace
+codex plugin add mission-hub@plugin-marketplace
+codex plugin list --marketplace plugin-marketplace
 ```
 
-安装后重启 Codex。若从当前源码仓库安装，可在 Mission 仓库根目录将第一条命令的源替换为 `./plugins/mission-hub`。插件只提供一个 `Mission` 技能入口，合并了账号认证与 Mission Hub MCP 工作流。
+安装后重启 Codex。若从本地源码安装，在市场仓库根目录使用 `codex plugin marketplace add .` 替换第一条命令。插件提供 `$mission`、`$project`、`$task` 和 `$worklog` 四个技能。
 
 Codex 通过插件自带的本地 Go MCP 代理连接 Mission Hub。安装完成后，可在插件页面选择 **Setup** 检查账号并在需要时打开浏览器授权。也可在输入框键入 `$mission` 选择统一技能，再输入 `login`，完成浏览器授权后开启新会话。首次启用工程规则自动加载时，在 Codex 中审核并信任插件的 SessionStart Hook。
 
