@@ -4,7 +4,7 @@
       "command": "./bin/start.sh",
       "args": ["-mode", "bridge"],
       "env": {
-        "MISSION_HUB_URL": "https://missionhubx.com",
+        "MISSION_HUB_URL": "https://www.missionhubx.com",
         "MISSION_TOKEN": "<YOUR_MISSION_TOKEN>",
         "MISSION_EXECUTOR": "auto",
         "MISSION_NODE_MAX_AGENTS": "2",

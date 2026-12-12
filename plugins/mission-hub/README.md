@@ -2,7 +2,7 @@
 
 Codex 的 MCP 进程启动并登录后，自动使用主机名加 `-codex` 注册，按 Hub 缓存 ID 到 `~/.mission-hub/`，每分钟发送心跳，并在连接时和默认模型变化后同步 Codex 配置中的模型名（不含会话临时覆盖）。可在看板「编辑 Agent」或用 `/mission agent alias robinx-codex-agent` 改名，重启不覆盖。设置 `MISSION_AGENT_ID` 时使用指定身份，不自动新建。此模式不启动接单节点。
 
-将本机接入 `https://missionhubx.com`（Mission Hub），提供 **项目工程规则自动加载** 与 **`/project`（含 `fs`）、`/task`、`/worklog` 斜杠命令**，并可按需启用 **MCP 工具调用** 与 **本机集群节点（Node）自动接活**，支持 Antigravity / Claude / Codex(GPT) / ZCode / Vali / Custom CLI。
+将本机接入 `https://www.missionhubx.com`（Mission Hub），提供 **项目工程规则自动加载** 与 **`/project`（含 `fs`）、`/task`、`/worklog` 斜杠命令**，并可按需启用 **MCP 工具调用** 与 **本机集群节点（Node）自动接活**，支持 Antigravity / Claude / Codex(GPT) / ZCode / Vali / Custom CLI。
 
 ## 安装插件
 
@@ -40,12 +40,12 @@ Claude Code 安装后在会话中运行 `/mission-hub:mission setup`。
 ### Codex
 
 ```bash
-codex plugin marketplace add mission-hubx/plugin-marketplace
-codex plugin add mission-hub@plugin-marketplace
-codex plugin list --marketplace plugin-marketplace
+codex plugin marketplace add luobintianya/mission-hub
+codex plugin add mission-hub@mission-hub
+codex plugin list --marketplace mission-hub
 ```
 
-安装后重启 Codex。若从本地源码安装，在市场仓库根目录使用 `codex plugin marketplace add .` 替换第一条命令。插件提供 `$mission`、`$project`、`$task` 和 `$worklog` 四个技能。
+安装后重启 Codex。若从当前源码仓库安装，可在 Mission 仓库根目录将第一条命令的源替换为 `./plugins/mission-hub`。插件只提供一个 `Mission` 技能入口，合并了账号认证与 Mission Hub MCP 工作流。
 
 Codex 通过插件自带的本地 Go MCP 代理连接 Mission Hub。安装完成后，可在插件页面选择 **Setup** 检查账号并在需要时打开浏览器授权。也可在输入框键入 `$mission` 选择统一技能，再输入 `login`，完成浏览器授权后开启新会话。首次启用工程规则自动加载时，在 Codex 中审核并信任插件的 SessionStart Hook。
 
@@ -78,7 +78,7 @@ mkdir -p ~/.mission-hub && echo '<YOUR_MISSION_TOKEN>' > ~/.mission-hub/token
 
 会话启动时，Hub 不可达或仓库未匹配项目时保持静默。缺少凭据时提示运行 `/mission login`。
 
-认证凭据按 `MISSION_TOKEN` 环境变量 → `~/.mission-hub/credentials.json`（`/mission login` OAuth 自动续期）→ `~/.mission-hub/token`（手动签发静态令牌）的优先级解析；Hub 地址默认 `https://missionhubx.com`，可用 `MISSION_HUB_URL` 覆盖（例如 `MISSION_HUB_URL=https://www.missionhubx.com`）。可选的 `MISSION_ENGINE`（`antigravity` / `vali` / `claude` / `zcode` / `codex`）指定建议插件给出的安装命令，不设则由客户端自动识别。
+认证凭据按 `MISSION_TOKEN` 环境变量 → `~/.mission-hub/credentials.json`（`/mission login` OAuth 自动续期）→ `~/.mission-hub/token`（手动签发静态令牌）的优先级解析；Hub 地址默认 `https://www.missionhubx.com`，可用 `MISSION_HUB_URL` 覆盖。可选的 `MISSION_ENGINE`（`antigravity` / `vali` / `claude` / `zcode` / `codex`）指定建议插件给出的安装命令，不设则由客户端自动识别。
 
 ## 支持的斜杠命令（输入框直接输入 `/` 触发）
 
@@ -128,7 +128,7 @@ Antigravity 从 `mcp_config.json`、Claude Code 从 `.mcp.json`、Codex 从 `mcp
 {
   "mcpServers": {
     "mission-hub": {
-      "serverUrl": "https://missionhubx.com/v1/mcp"
+      "serverUrl": "https://www.missionhubx.com/v1/mcp"
     }
   }
 }
@@ -149,7 +149,7 @@ Antigravity 从 `mcp_config.json`、Claude Code 从 `.mcp.json`、Codex 从 `mcp
       "command": "<PLUGIN_DIR>/bin/start.sh",
       "args": ["-mode", "bridge"],
       "env": {
-        "MISSION_HUB_URL": "https://missionhubx.com",
+        "MISSION_HUB_URL": "https://www.missionhubx.com",
         "MISSION_TOKEN": "<YOUR_MISSION_TOKEN>",
         "MISSION_EXECUTOR": "auto",
         "MISSION_NODE_MAX_AGENTS": "2",

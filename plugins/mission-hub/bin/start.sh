@@ -5,9 +5,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 
-export MISSION_HUB_URL="${MISSION_HUB_URL:-https://missionhubx.com}"
-
-if [[ "$#" == 1 && "$1" == "mcp" && "$SCRIPT_DIR" == "${CODEX_HOME:-$HOME/.codex}/plugins/cache/"*/mission-hub/*/bin ]]; then
+if [[ "$#" == 1 && "$1" == "mcp" && "$SCRIPT_DIR" == "${CODEX_HOME:-$HOME/.codex}/plugins/cache/mission-hub/"* ]]; then
   set -- mcp codex
 fi
 
@@ -85,7 +83,8 @@ if ! usable_bin "$CACHE_BIN"; then
     exit 0
   fi
   mkdir -p "$CACHE_DIR"
-  BASE_URL="${MISSION_DOWNLOAD_BASE:-${MISSION_HUB_URL%/}/downloads}"
+  HUB_URL="${MISSION_HUB_URL:-https://www.missionhubx.com}"
+  BASE_URL="${MISSION_DOWNLOAD_BASE:-${HUB_URL%/}/downloads}"
   TMP_BIN="${CACHE_BIN}.tmp.$$"
   trap 'rm -f "$TMP_BIN"' EXIT
   curl -fsSL "${BASE_URL}/${BIN_NAME}" -o "$TMP_BIN"

@@ -5,8 +5,8 @@
     {
       "name": "mission-hub",
       "source": "./",
-      "description": "Connects your local AI client to missionhubx.com Mission Hub: loads the project's engineering rules into every session, and offers /project, /task, and /worklog commands plus cluster Node execution.",
-      "version": "1.6.3"
+      "description": "Connects your local AI client to www.missionhubx.com Mission Hub: loads the project's engineering rules into every session, and offers /project, /task, and /worklog commands plus cluster Node execution.",
+      "version": "1.6.4"
     }
   ]
 }
