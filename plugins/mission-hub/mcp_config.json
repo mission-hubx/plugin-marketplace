@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "mission-hub": {
+      "command": "bash",
+      "args": ["${PLUGIN_ROOT}/bin/start.sh", "mcp"],
+      "cwd": "${PLUGIN_ROOT}"
+    }
+  }
+}

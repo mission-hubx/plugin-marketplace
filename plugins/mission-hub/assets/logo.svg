@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" fill="none">
+  <defs>
+    <linearGradient id="mh-grad" x1="26" y1="26" x2="230" y2="230" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#5352F5" />
+      <stop offset="52%" stop-color="#7E57FF" />
+      <stop offset="100%" stop-color="#A838FA" />
+    </linearGradient>
+  </defs>
+
+  <!-- Outer rounded badge frame with ~10% margin (26px inset on 256x256 canvas) -->
+  <rect x="26" y="26" width="204" height="204" rx="48" fill="url(#mh-grad)" />
+
+  <!-- Subtle inner rim for crisp definition on both light and dark themes -->
+  <rect x="30" y="30" width="196" height="196" rx="44" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2.5" />
+
+  <!-- Equilateral triangle connecting the three agent nodes -->
+  <polygon points="128,81 74,174 182,174" stroke="#FFFFFF" stroke-width="14" stroke-linejoin="round" />
+
+  <!-- Top node (warm coral-orange) -->
+  <circle cx="128" cy="81" r="21" fill="#FFFFFF" />
+  <circle cx="128" cy="81" r="10.5" fill="#FB8C32" />
+
+  <!-- Bottom-left node (emerald-mint) -->
+  <circle cx="74" cy="174" r="21" fill="#FFFFFF" />
+  <circle cx="74" cy="174" r="10.5" fill="#22C58B" />
+
+  <!-- Bottom-right node (sky-blue) -->
+  <circle cx="182" cy="174" r="21" fill="#FFFFFF" />
+  <circle cx="182" cy="174" r="10.5" fill="#29B6F6" />
+</svg>
