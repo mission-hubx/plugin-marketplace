@@ -2,7 +2,7 @@
 
 Codex 的 MCP 进程启动并登录后，自动使用主机名加 `-codex` 注册，按 Hub 缓存 ID 到 `~/.mission-hub/`，每分钟发送心跳，并在连接时和默认模型变化后同步 Codex 配置中的模型名（不含会话临时覆盖）。可在看板「编辑 Agent」或用 `/mission agent alias robinx-codex-agent` 改名，重启不覆盖。设置 `MISSION_AGENT_ID` 时使用指定身份，不自动新建。此模式不启动接单节点。
 
-将本机接入 `https://mission.tokenduct.com`（Mission Hub），提供 **项目工程规则自动加载** 与 **`/project`（含 `fs`）、`/task`、`/worklog` 斜杠命令**，并可按需启用 **MCP 工具调用** 与 **本机集群节点（Node）自动接活**，支持 Antigravity / Claude / Codex(GPT) / ZCode / Vali / Custom CLI。
+将本机接入 `https://missionhubx.com`（Mission Hub），提供 **项目工程规则自动加载** 与 **`/project`（含 `fs`）、`/task`、`/worklog` 斜杠命令**，并可按需启用 **MCP 工具调用** 与 **本机集群节点（Node）自动接活**，支持 Antigravity / Claude / Codex(GPT) / ZCode / Vali / Custom CLI。
 
 ## 安装插件
 
@@ -78,7 +78,7 @@ mkdir -p ~/.mission-hub && echo '<YOUR_MISSION_TOKEN>' > ~/.mission-hub/token
 
 会话启动时，Hub 不可达或仓库未匹配项目时保持静默。缺少凭据时提示运行 `/mission login`。
 
-认证凭据按 `MISSION_TOKEN` 环境变量 → `~/.mission-hub/credentials.json`（`/mission login` OAuth 自动续期）→ `~/.mission-hub/token`（手动签发静态令牌）的优先级解析；Hub 地址默认 `https://mission.tokenduct.com`，可用 `MISSION_HUB_URL` 覆盖。可选的 `MISSION_ENGINE`（`antigravity` / `vali` / `claude` / `zcode` / `codex`）指定建议插件给出的安装命令，不设则由客户端自动识别。
+认证凭据按 `MISSION_TOKEN` 环境变量 → `~/.mission-hub/credentials.json`（`/mission login` OAuth 自动续期）→ `~/.mission-hub/token`（手动签发静态令牌）的优先级解析；Hub 地址默认 `https://missionhubx.com`，可用 `MISSION_HUB_URL` 覆盖（例如 `MISSION_HUB_URL=https://www.missionhubx.com`）。可选的 `MISSION_ENGINE`（`antigravity` / `vali` / `claude` / `zcode` / `codex`）指定建议插件给出的安装命令，不设则由客户端自动识别。
 
 ## 支持的斜杠命令（输入框直接输入 `/` 触发）
 
@@ -128,7 +128,7 @@ Antigravity 从 `mcp_config.json`、Claude Code 从 `.mcp.json`、Codex 从 `mcp
 {
   "mcpServers": {
     "mission-hub": {
-      "serverUrl": "https://mission.tokenduct.com/v1/mcp"
+      "serverUrl": "https://missionhubx.com/v1/mcp"
     }
   }
 }
@@ -149,7 +149,7 @@ Antigravity 从 `mcp_config.json`、Claude Code 从 `.mcp.json`、Codex 从 `mcp
       "command": "<PLUGIN_DIR>/bin/start.sh",
       "args": ["-mode", "bridge"],
       "env": {
-        "MISSION_HUB_URL": "https://mission.tokenduct.com",
+        "MISSION_HUB_URL": "https://missionhubx.com",
         "MISSION_TOKEN": "<YOUR_MISSION_TOKEN>",
         "MISSION_EXECUTOR": "auto",
         "MISSION_NODE_MAX_AGENTS": "2",
