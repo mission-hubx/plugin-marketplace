@@ -6,7 +6,7 @@ Mission Hub 插件市场，收录多客户端（Codex / Claude Code / Antigravit
 
 | 插件 | 版本 | 说明 |
 |------|------|------|
-| [mission-hub](./plugins/mission-hub) | 1.6.4 | 连接 AI 客户端到 Mission Hub：自动注入项目工程规则、同步 Project Documents、提供 /project /task /worklog 命令、支持集群 Node 执行 |
+| [mission-hub](./plugins/mission-hub) | 1.6.6 | 连接 AI 客户端到 Mission Hub：自动注入项目工程规则、同步 Project Documents、提供 /project /task /worklog 命令、支持集群 Node 执行 |
 
 ## 安装
 

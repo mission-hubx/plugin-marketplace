@@ -25,7 +25,7 @@ Claude Code 使用 `/mission-hub:mission setup` 或 `/mission-hub:mission login`
 
 This skill guides you through creating, planning, claiming, executing tasks,
 and recording worklogs (工时) on **Mission Hub**
-(`https://www.missionhubx.com/v1/mcp`) using the bundled `mission-hub` MCP
+(`https://missionhubx.com/v1/mcp`) using the bundled `mission-hub` MCP
 server.
 
 ### 1. Agent Identity & Heartbeat
@@ -98,4 +98,8 @@ Mission Hub aligns every worklog entry upward in **2-hour steps** (minimum `2h`:
 
 For Codex MCP, project hooks, or file sync, use `/mission login` to reauthorize. Open a new Codex session if MCP failed to start. The Go client shares OAuth credentials across these entry points and refreshes them automatically.
 
-For unattended use, set `MISSION_TOKEN` or save a long-lived token from https://www.missionhubx.com/connect in `~/.mission-hub/token`. Other clients connected directly to the remote MCP server can reauthorize through their OAuth settings.
+For unattended use, set `MISSION_TOKEN` or save a long-lived token from https://missionhubx.com/connect in `~/.mission-hub/token`. Other clients connected directly to the remote MCP server can reauthorize through their OAuth settings.
+
+## /wiki 项目问答与代码查阅
+
+使用本插件的 `wiki` 技能。项目问题可用 `wiki_search_knowledge` 和 `wiki_search_code` 交叉检索，再用 `wiki_search_file` 定位、`wiki_read_file` 读取全文、方法或行段。需要副驾驶回答时可用 `wiki_ask`。例如 `/wiki read src/Calc.java 第 80 行前后 10 行`。工具由 Mission Hub 服务端通过 MCP 提供。

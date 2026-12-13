@@ -24,7 +24,7 @@ server = next(s for s in servers if s["name"] == "mission-hub")
 assert server["enabled"]
 root = home / "plugins/cache/plugin-marketplace/mission-hub" / plugin["version"]
 assert server["transport"]["args"] == [str(root / "bin/start.sh"), "mcp", "codex"]
-for skill in ("mission", "project", "task", "worklog"):
+for skill in ("mission", "project", "task", "worklog", "wiki"):
     assert (root / "skills" / skill / "SKILL.md").is_file()
 PY
 
@@ -34,3 +34,7 @@ for root in "$CODEX_HOME"/plugins/cache/plugin-marketplace/mission-hub/*; do
   [[ "$(bash "$root/hooks/load-project.sh" codex)" == "project-hook codex" ]]
 done
 [[ "$(bash plugins/mission-hub/bin/start.sh mcp)" == "mcp" ]]
+
+export MISSION_AUTH_BIN=/usr/bin/printenv
+[[ "$(MISSION_HUB_URL= bash plugins/mission-hub/bin/start.sh MISSION_HUB_URL)" == "https://missionhubx.com" ]]
+[[ "$(MISSION_HUB_URL=https://example.org bash plugins/mission-hub/bin/start.sh MISSION_HUB_URL)" == "https://example.org" ]]

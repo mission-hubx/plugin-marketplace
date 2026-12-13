@@ -3,9 +3,11 @@
 # 若插件目录中未内置该平台二进制，会自动从 MISSION_DOWNLOAD_BASE（默认 $MISSION_HUB_URL/downloads）下载并缓存。
 set -euo pipefail
 
+export MISSION_HUB_URL="${MISSION_HUB_URL:-https://missionhubx.com}"
+
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 
-if [[ "$#" == 1 && "$1" == "mcp" && "$SCRIPT_DIR" == "${CODEX_HOME:-$HOME/.codex}/plugins/cache/mission-hub/"* ]]; then
+if [[ "$#" == 1 && "$1" == "mcp" && ( "$SCRIPT_DIR" == "${CODEX_HOME:-$HOME/.codex}/plugins/cache/mission-hub/"* || "$SCRIPT_DIR" == "${CODEX_HOME:-$HOME/.codex}/plugins/cache/plugin-marketplace/mission-hub/"* ) ]]; then
   set -- mcp codex
 fi
 
@@ -83,8 +85,7 @@ if ! usable_bin "$CACHE_BIN"; then
     exit 0
   fi
   mkdir -p "$CACHE_DIR"
-  HUB_URL="${MISSION_HUB_URL:-https://www.missionhubx.com}"
-  BASE_URL="${MISSION_DOWNLOAD_BASE:-${HUB_URL%/}/downloads}"
+  BASE_URL="${MISSION_DOWNLOAD_BASE:-${MISSION_HUB_URL%/}/downloads}"
   TMP_BIN="${CACHE_BIN}.tmp.$$"
   trap 'rm -f "$TMP_BIN"' EXIT
   curl -fsSL "${BASE_URL}/${BIN_NAME}" -o "$TMP_BIN"

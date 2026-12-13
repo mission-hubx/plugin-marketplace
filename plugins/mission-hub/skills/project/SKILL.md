@@ -258,3 +258,7 @@ bash <插件目录>/bin/start.sh excerpt-hash docs/fs/order-export.md 42 78
 #### 5. 查看文档覆盖状态（`status`）
 1. 调用 `project_list` 查看当前项目所有已绑定的 `fsDocs`（含绑定范围：整个项目 / 具体模块）与 `modules`。
 2. 对目标文档调用 `task_list(projectId, docPath="<docPath>")` 并读取本地 `<docPath>`，按行号升序列出 `docPath#Lstart-Lend [section]`、`key`、`module`、`title`、`status`、`stage`，并对比当前文档的 `excerptHash`，标出已漂移或尚未覆盖的段落。
+
+## /wiki 项目问答与代码查阅
+
+使用本插件的 `wiki` 技能。项目问题可用 `wiki_search_knowledge` 和 `wiki_search_code` 交叉检索，再用 `wiki_search_file` 定位、`wiki_read_file` 读取全文、方法或行段。需要副驾驶回答时可用 `wiki_ask`。例如 `/wiki read src/Calc.java 第 80 行前后 10 行`。工具由 Mission Hub 服务端通过 MCP 提供。
