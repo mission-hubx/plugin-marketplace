@@ -1,6 +1,6 @@
-# Mission Hub Plugin (v1.6.6)
+# Mission Hub Plugin (v1.6.7)
 
-Codex 的 MCP 进程启动并登录后，自动使用主机名加 `-codex` 注册，按 Hub 缓存 ID 到 `~/.mission-hub/`，每分钟发送心跳，并在连接时和默认模型变化后同步 Codex 配置中的模型名（不含会话临时覆盖）。可在看板「编辑 Agent」或用 `/mission agent alias robinx-codex-agent` 改名，重启不覆盖。设置 `MISSION_AGENT_ID` 时使用指定身份，不自动新建。此模式不启动接单节点。
+Codex 和 Vali 分别注册为 `<主机名>-codex` 和 `<主机名>-vali`，按客户端和 Hub 独立缓存 ID、保留别名、每分钟发送心跳。同一客户端的多个窗口共用该客户端的记录。仅 Codex 同步其默认模型。Codex 可用 `MISSION_AGENT_ID`，Vali 可用 `MISSION_VALI_AGENT_ID` 指定同类型身份，类型不匹配时不会发送心跳。可在看板或用 `/mission agent alias <别名>` 改名。更新后请重启所有旧会话。
 
 将本机接入 `https://missionhubx.com`（Mission Hub），提供 **项目工程规则自动加载** 与 **`/project`（含 `fs`）、`/task`、`/worklog` 斜杠命令**，并可按需启用 **MCP 工具调用** 与 **本机集群节点（Node）自动接活**，支持 Antigravity / Claude / Codex(GPT) / ZCode / Vali / Custom CLI。
 

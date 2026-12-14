@@ -23,7 +23,7 @@ servers = json.loads((home / "mcp.json").read_text())
 server = next(s for s in servers if s["name"] == "mission-hub")
 assert server["enabled"]
 root = home / "plugins/cache/plugin-marketplace/mission-hub" / plugin["version"]
-assert server["transport"]["args"] == [str(root / "bin/start.sh"), "mcp", "codex"]
+assert server["transport"]["args"] == [str(root / "bin/start.sh"), "mcp"]
 for skill in ("mission", "project", "task", "worklog", "wiki"):
     assert (root / "skills" / skill / "SKILL.md").is_file()
 PY
@@ -35,6 +35,12 @@ for root in "$CODEX_HOME"/plugins/cache/plugin-marketplace/mission-hub/*; do
 done
 [[ "$(bash plugins/mission-hub/bin/start.sh mcp)" == "mcp" ]]
 
+export VALI_CONFIG_DIR="$scratch/vali"
+vali_bin="$VALI_CONFIG_DIR/plugins/cache/plugin-marketplace/mission-hub/test/bin"
+mkdir -p "$vali_bin"
+cp plugins/mission-hub/bin/start.sh "$vali_bin/"
+[[ "$(bash "$vali_bin/start.sh" mcp)" == "mcp vali" ]]
+[[ "$(bash "$vali_bin/start.sh" mcp codex)" == "mcp vali" ]]
 export MISSION_AUTH_BIN=/usr/bin/printenv
 [[ "$(MISSION_HUB_URL= bash plugins/mission-hub/bin/start.sh MISSION_HUB_URL)" == "https://missionhubx.com" ]]
 [[ "$(MISSION_HUB_URL=https://example.org bash plugins/mission-hub/bin/start.sh MISSION_HUB_URL)" == "https://example.org" ]]

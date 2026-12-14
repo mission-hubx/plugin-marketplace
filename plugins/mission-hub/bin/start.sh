@@ -7,8 +7,17 @@ export MISSION_HUB_URL="${MISSION_HUB_URL:-https://missionhubx.com}"
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 
-if [[ "$#" == 1 && "$1" == "mcp" && ( "$SCRIPT_DIR" == "${CODEX_HOME:-$HOME/.codex}/plugins/cache/mission-hub/"* || "$SCRIPT_DIR" == "${CODEX_HOME:-$HOME/.codex}/plugins/cache/plugin-marketplace/mission-hub/"* ) ]]; then
-  set -- mcp codex
+# The manifest is shared. Resolve the host before selecting an identity.
+client=""
+case "$SCRIPT_DIR" in
+  "${VALI_CONFIG_DIR:-$HOME/.vali}"/plugins/*|*/.vali/plugins/*) client=vali ;;
+  "${CODEX_HOME:-$HOME/.codex}"/plugins/*|*/.codex/plugins/*) client=codex ;;
+esac
+if [[ -n "$client" ]]; then
+  case "${1:-}" in
+    mcp) set -- mcp "$client" ;;
+    agent) export MISSION_ALIAS_CLIENT="$client" ;;
+  esac
 fi
 
 if [[ -n "${MISSION_AUTH_BIN:-}" && -x "$MISSION_AUTH_BIN" ]]; then
@@ -45,12 +54,12 @@ LOCAL_BIN="${SCRIPT_DIR}/${BIN_NAME}"
 
 requires_plugin_runtime=0
 case "${1:-}" in
-  auth|files|project-hook|mcp|excerpt-hash) requires_plugin_runtime=1 ;;
+  auth|files|project-hook|mcp|agent|excerpt-hash) requires_plugin_runtime=1 ;;
 esac
 
 usable_bin() {
   [[ -x "$1" ]] || return 1
-  [[ "$requires_plugin_runtime" == "0" || "$("$1" --plugin-runtime-version 2>/dev/null)" == "1" ]]
+  [[ "$requires_plugin_runtime" == "0" || "$("$1" --plugin-runtime-version 2>/dev/null)" == "2" ]]
 }
 
 # 优先使用插件目录中随包附带的二进制；否则缓存到用户本地目录并按需下载。

@@ -9,7 +9,7 @@ description: Set up and sign in to Mission Hub, manage authentication, then use 
 
 | 会话命令 | 本地命令 |
 | --- | --- |
-| `/mission agent alias <别名>`（Codex） | `bash <插件目录>/bin/start.sh agent alias "<别名>"` |
+| `/mission agent alias <别名>`（Codex、Vali） | `bash <插件目录>/bin/start.sh agent alias "<别名>"` |
 | `/mission setup` | 先运行 `bash <插件目录>/bin/start.sh auth status`，未登录时运行 `auth login` |
 | `/mission login [--no-browser]` | `bash <插件目录>/bin/start.sh auth login [--no-browser]` |
 | `/mission auth status` | `bash <插件目录>/bin/start.sh auth status` |
@@ -30,7 +30,7 @@ server.
 
 ### 1. Agent Identity & Heartbeat
 
-Codex 插件自动注册、复用 ID 并每分钟发送心跳，无需手动注册。修改本机别名时，使用上述 alias 命令，将别名作为单个安全引用的参数传入。网页与插件共用显示名。以下手动步骤仅用于未自动管理身份的客户端。
+Codex 和 Vali 分别自动注册独立 ID 并每分钟发送心跳，无需手动注册。修改本机别名时，使用上述 alias 命令，将别名作为单个安全引用的参数传入。网页与插件共用显示名。以下手动步骤仅用于未自动管理身份的客户端。
 
 1. **Register once per agent identity**: Call `mission_register_agent` with:
    - `name`: follow the `<hostname>-<tool>` convention using the machine/Mac name plus the agent type (`antigravity`, `claude`, `gpt`, `vali`, or `custom`), e.g. `"MacBook-Pro-3-antigravity"`, `"MacBook-Pro-claude"`, `"MacBook-Pro-gpt"`, `"MacBook-Pro-vali"`
