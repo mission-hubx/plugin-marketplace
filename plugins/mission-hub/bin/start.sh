@@ -12,6 +12,8 @@ client=""
 case "$SCRIPT_DIR" in
   "${VALI_CONFIG_DIR:-$HOME/.vali}"/plugins/*|*/.vali/plugins/*) client=vali ;;
   "${CODEX_HOME:-$HOME/.codex}"/plugins/*|*/.codex/plugins/*) client=codex ;;
+  "${CLAUDE_CONFIG_DIR:-$HOME/.claude}"/plugins/*|*/.claude/plugins/*) client=claude ;;
+  "${ZCODE_CONFIG_DIR:-$HOME/.zcode}"/plugins/*|*/.zcode/plugins/*) client=zcode ;;
 esac
 if [[ -n "$client" ]]; then
   case "${1:-}" in

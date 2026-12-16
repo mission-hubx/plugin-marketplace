@@ -1,6 +1,18 @@
-# Mission Hub Plugin (v1.6.7)
+# Mission Hub Plugin (v1.6.9)
 
-Codex 和 Vali 分别注册为 `<主机名>-codex` 和 `<主机名>-vali`，按客户端和 Hub 独立缓存 ID、保留别名、每分钟发送心跳。同一客户端的多个窗口共用该客户端的记录。仅 Codex 同步其默认模型。Codex 可用 `MISSION_AGENT_ID`，Vali 可用 `MISSION_VALI_AGENT_ID` 指定同类型身份，类型不匹配时不会发送心跳。可在看板或用 `/mission agent alias <别名>` 改名。更新后请重启所有旧会话。
+在 macOS 上，`mcp codex` 在父进程退出后约 1 秒内停止。独立接单需要单独启动 `-mode node-only`。在目标 Git 仓库中，确认 Mission Hub 与 Codex CLI 已登录，再执行以下示例。请按项目调整模型和节点名。启动后会自动执行派发到该节点的任务，按 Ctrl+C 停止。
+
+```sh
+MISSION_EXECUTOR=codex MISSION_EXEC_BIN="$(command -v codex)" \
+MISSION_NODE_NAME="$(hostname -s)-codex-worker" MISSION_AGENT_ID="codex-$(hostname -s)-worker" \
+MISSION_NODE_CAPABILITIES=codex,code MISSION_NODE_MAX_AGENTS=1 \
+MISSION_DEFAULT_MODEL=gpt-6.3-astra MISSION_WORK_DIR="$PWD" \
+mission-agy-node -mode node-only
+```
+
+将 `mission-agy-node` 替换为本机二进制的完整路径，例如插件目录中的 `bin/mission-agy-node-darwin-arm64`。任务指定的模型优先于默认模型。
+
+Codex、Vali、Claude 与 ZCode 分别注册为 `<主机名>-codex`、`<主机名>-vali`、`<主机名>-claude` 与 `<主机名>-zcode`，按客户端和 Hub 独立缓存 ID、保留别名、每分钟发送心跳，并自动同步各自的默认模型。同一客户端的多个窗口共用该客户端的记录。Codex 可用 `MISSION_AGENT_ID`，Vali/Claude/ZCode 可分别用 `MISSION_VALI_AGENT_ID` / `MISSION_CLAUDE_AGENT_ID` / `MISSION_ZCODE_AGENT_ID` 指定同类型身份，类型不匹配时不会发送心跳。可在看板或用 `/mission agent alias <别名>` 改名。更新后请重启所有旧会话。
 
 将本机接入 `https://missionhubx.com`（Mission Hub），提供 **项目工程规则自动加载** 与 **`/project`（含 `fs`）、`/task`、`/worklog` 斜杠命令**，并可按需启用 **MCP 工具调用** 与 **本机集群节点（Node）自动接活**，支持 Antigravity / Claude / Codex(GPT) / ZCode / Vali / Custom CLI。
 
