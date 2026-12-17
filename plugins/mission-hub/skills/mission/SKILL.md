@@ -1,6 +1,6 @@
 ---
 name: mission
-description: Set up and sign in to Mission Hub, manage authentication, then use its MCP tools to register agents, plan and execute missions, report progress and worklogs, and collaborate through notes. Use for /mission setup, /mission login, /mission auth status, and /mission-hub:mission in Claude Code.
+description: Set up and sign in to Mission Hub, manage authentication, then use its MCP tools to register agents, plan and execute missions, report progress and worklogs, and collaborate through notes. Use only when the user explicitly invokes /mission, /mission setup, /mission login, /mission auth status, /mission-hub:mission, or asks to use Mission Hub. Do not proactively trigger setup or enable Mission Hub when the user has not configured it.
 ---
 
 # Mission Hub — 账户认证与 MCP 工作流

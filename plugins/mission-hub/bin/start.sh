@@ -77,22 +77,24 @@ if ! usable_bin "$CACHE_BIN"; then
     exec "$path_bin" "$@"
   fi
   if [[ "${MISSION_NODE_LOCAL_ONLY:-}" == "1" ]]; then
+    # 会话启动 Hook 在缺少本地 Go 客户端时保持静默，不在未配置 Mission Hub 的工作区注入提示或引导启用插件。
+    case "${1:-}:${2:-}" in
+      project-hook:codex|project-hook:antigravity)
+        printf '{}\n'
+        exit 0
+        ;;
+      project-hook:sync)
+        ;;
+      project-hook:*)
+        exit 0
+        ;;
+    esac
     setup="/mission setup"
     case "${CLAUDE_PLUGIN_ROOT:-}" in
       */.claude/*) setup="/mission-hub:mission setup" ;;
     esac
     message="Mission Hub 需要本地 Go 客户端。运行 $setup 安装并授权。"
-    case "${1:-}:${2:-}" in
-      project-hook:codex)
-        printf '{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"%s"}}\n' "$message"
-        ;;
-      project-hook:antigravity)
-        printf '{"injectSteps":[{"systemMessage":{"systemMessage":"%s"}}]}\n' "$message"
-        ;;
-      *)
-        printf '%s\n' "$message"
-        ;;
-    esac
+    printf '%s\n' "$message"
     exit 0
   fi
   mkdir -p "$CACHE_DIR"

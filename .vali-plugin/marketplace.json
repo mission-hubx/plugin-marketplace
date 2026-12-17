@@ -6,7 +6,7 @@
       "name": "mission-hub",
       "source": "./plugins/mission-hub",
       "description": "Connect your AI coding client (Codex, Claude Code, Antigravity, ZCode, Vali) to Mission Hub for multi-agent project orchestration: auto-injects project rules, syncs Project Documents, enables /project, /task, and /worklog commands, and supports cluster Node execution.",
-      "version": "1.6.9"
+      "version": "1.6.10"
     }
   ]
 }

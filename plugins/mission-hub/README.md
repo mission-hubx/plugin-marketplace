@@ -1,4 +1,4 @@
-# Mission Hub Plugin (v1.6.9)
+# Mission Hub Plugin (v1.6.10)
 
 在 macOS 上，`mcp codex` 在父进程退出后约 1 秒内停止。独立接单需要单独启动 `-mode node-only`。在目标 Git 仓库中，确认 Mission Hub 与 Codex CLI 已登录，再执行以下示例。请按项目调整模型和节点名。启动后会自动执行派发到该节点的任务，按 Ctrl+C 停止。
 
@@ -79,16 +79,14 @@ mkdir -p ~/.mission-hub && echo '<YOUR_MISSION_TOKEN>' > ~/.mission-hub/token
 
 ## 工程规则、项目 Skills 与插件自动加载
 
-每次会话启动（含 `/clear`、压缩后）时，插件按以下优先级确定所属项目，将该项目专属的 **工程规则**、**项目 Skills** 与 **插件清单** 同步到工作区 `.mission-hub/synced/`（不修改仓库原有目录，且自动写入本机 `.git/info/exclude` 避免污染 `git status`），并注入当前会话：
+每次会话启动（含 `/clear`、压缩后）时，**仅当本机已完成 Mission Hub 认证且当前工作区显式绑定了项目**时，插件才会将该项目专属的 **工程规则**、**项目 Skills** 与 **插件清单** 同步到工作区 `.mission-hub/synced/`（不修改仓库原有目录，且自动写入本机 `.git/info/exclude` 避免污染 `git status`），并注入当前会话：
 
 1. 环境变量 `MISSION_PROJECT_ID`
 2. 工作区级绑定：`<workspace>/.mission-hub/project.json`（通过 `/project bind` 写入）
-3. 全局活跃项目：`~/.mission-hub/active-project.json`（通过 `/project use` / `/project switch` 写入）
-4. 当前仓库的 `git remote` 自动匹配
+
+未完成认证或当前工作区未显式绑定项目时，会话启动 Hook 保持**完全静默**（不注入授权/客户端提示，不回退全局 `~/.mission-hub/active-project.json` 或 `git remote` 匹配，也不会主动触发 Mission Hub 检索或引导启用插件）。全局活跃项目与 `git remote` 匹配仅用于显式执行 `/project` / `/project sync` 等命令。
 
 不同项目之间的规则、Skill 与插件完全隔离：切换项目或更新配置时，插件会按内容哈希增量更新，并自动清理旧项目残留的 `.mission-hub/synced/skills/` 目录。也可随时手动执行 `/project sync` 触发同步。
-
-会话启动时，Hub 不可达或仓库未匹配项目时保持静默。缺少凭据时提示运行 `/mission login`。
 
 认证凭据按 `MISSION_TOKEN` 环境变量 → `~/.mission-hub/credentials.json`（`/mission login` OAuth 自动续期）→ `~/.mission-hub/token`（手动签发静态令牌）的优先级解析；Hub 地址默认 `https://missionhubx.com`，可用 `MISSION_HUB_URL` 覆盖。可选的 `MISSION_ENGINE`（`antigravity` / `vali` / `claude` / `zcode` / `codex`）指定建议插件给出的安装命令，不设则由客户端自动识别。
 

@@ -15,12 +15,12 @@ description: >-
 
 ## 本地绑定文件与解析优先级
 
-前三级用于确认已选项目；`hooks/load-project.sh` 的 Git Remote 自动匹配仅用于加载上下文，不能代替命令操作前的项目选择：
+会话启动 Hook（`hooks/load-project.sh`）仅在**已完成本地认证且当前工作区存在显式项目绑定**（`MISSION_PROJECT_ID` 或 `<workspace>/.mission-hub/project.json`）时加载项目上下文，未配置时保持静默；显式执行 `/project` 命令时按以下优先级解析项目：
 
 1. 环境变量 `MISSION_PROJECT_ID`（最高优先级）
 2. **工作区级绑定**：`<workspace>/.mission-hub/project.json`（由 `/project bind` 写入，适合一个本地仓库固定对应一个项目）
-3. **全局活跃项目**：`~/.mission-hub/active-project.json`（由 `/project use` / `/project switch` 写入，适合跨目录随时切换当前干活的项目）
-4. **Git Remote 候选匹配**：当前仓库的 `git remote` 与项目 `repoUrl` 匹配时，展示候选项目；由用户通过 `/project bind` 或 `/project use` 选定后再执行项目操作
+3. **全局活跃项目**：`~/.mission-hub/active-project.json`（由 `/project use` / `/project switch` 写入，仅用于显式 `/project`、`/task`、`/project sync` 命令，不用于 SessionStart 自动注入）
+4. **Git Remote 候选匹配**：仅在显式执行 `/project` / `/project sync` 时按当前仓库 `git remote` 匹配候选项目；由用户通过 `/project bind` 或 `/project use` 选定后再执行项目操作
 
 绑定文件统一使用以下 JSON 格式：
 
