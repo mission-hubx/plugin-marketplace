@@ -56,7 +56,7 @@ LOCAL_BIN="${SCRIPT_DIR}/${BIN_NAME}"
 
 requires_plugin_runtime=0
 case "${1:-}" in
-  auth|files|project-hook|mcp|agent|excerpt-hash) requires_plugin_runtime=1 ;;
+  auth|files|project-hook|mcp|agent|excerpt-hash|wiki-asset) requires_plugin_runtime=1 ;;
 esac
 
 usable_bin() {

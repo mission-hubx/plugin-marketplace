@@ -1,0 +1,4 @@
+interface:
+  display_name: "分享 AI 对话到 Wiki"
+  short_description: "将当前原始对话及图片/文件附件提交为 Mission Hub Wiki 待审批的 ai_chat 词条"
+  default_prompt: "用 $share-chat 把当前对话（含涉及的图片和原始文件）提交到当前项目的 Mission Hub Wiki 待审批队列。"

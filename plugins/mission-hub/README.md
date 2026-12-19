@@ -1,4 +1,4 @@
-# Mission Hub Plugin (v1.6.10)
+# Mission Hub Plugin (v1.6.11)
 
 在 macOS 上，`mcp codex` 在父进程退出后约 1 秒内停止。独立接单需要单独启动 `-mode node-only`。在目标 Git 仓库中，确认 Mission Hub 与 Codex CLI 已登录，再执行以下示例。请按项目调整模型和节点名。启动后会自动执行派发到该节点的任务，按 Ctrl+C 停止。
 

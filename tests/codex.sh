@@ -24,7 +24,7 @@ server = next(s for s in servers if s["name"] == "mission-hub")
 assert server["enabled"]
 root = home / "plugins/cache/plugin-marketplace/mission-hub" / plugin["version"]
 assert server["transport"]["args"] == [str(root / "bin/start.sh"), "mcp"]
-for skill in ("mission", "project", "task", "worklog", "wiki"):
+for skill in ("mission", "project", "task", "worklog", "wiki", "share-chat"):
     assert (root / "skills" / skill / "SKILL.md").is_file()
 PY
 
