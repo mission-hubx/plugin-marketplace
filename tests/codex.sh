@@ -41,6 +41,20 @@ mkdir -p "$vali_bin"
 cp plugins/mission-hub/bin/start.sh "$vali_bin/"
 [[ "$(bash "$vali_bin/start.sh" mcp)" == "mcp vali" ]]
 [[ "$(bash "$vali_bin/start.sh" mcp codex)" == "mcp vali" ]]
+
+export GEMINI_CONFIG_DIR="$scratch/gemini-config"
+agy_bin="$GEMINI_CONFIG_DIR/plugins/mission-hub/bin"
+mkdir -p "$agy_bin"
+cp plugins/mission-hub/bin/start.sh "$agy_bin/"
+[[ "$(bash "$agy_bin/start.sh" mcp)" == "mcp antigravity" ]]
+agy_home_bin="$scratch/.gemini/antigravity/plugins/mission-hub/bin"
+mkdir -p "$agy_home_bin"
+cp plugins/mission-hub/bin/start.sh "$agy_home_bin/"
+[[ "$(bash "$agy_home_bin/start.sh" mcp)" == "mcp antigravity" ]]
+alias_probe="$scratch/alias-probe.sh"
+printf '#!/usr/bin/env bash\nprintf "%%s:%%s\\n" "${MISSION_ALIAS_CLIENT:-}" "$*"\n' > "$alias_probe"
+chmod +x "$alias_probe"
+[[ "$(MISSION_AUTH_BIN="$alias_probe" bash "$agy_bin/start.sh" agent alias my-agy)" == "antigravity:agent alias my-agy" ]]
 export MISSION_AUTH_BIN=/usr/bin/printenv
 [[ "$(MISSION_HUB_URL= bash plugins/mission-hub/bin/start.sh MISSION_HUB_URL)" == "https://missionhubx.com" ]]
 [[ "$(MISSION_HUB_URL=https://example.org bash plugins/mission-hub/bin/start.sh MISSION_HUB_URL)" == "https://example.org" ]]

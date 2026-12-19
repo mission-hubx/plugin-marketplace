@@ -12,7 +12,7 @@ mission-agy-node -mode node-only
 
 将 `mission-agy-node` 替换为本机二进制的完整路径，例如插件目录中的 `bin/mission-agy-node-darwin-arm64`。任务指定的模型优先于默认模型。
 
-Codex、Vali、Claude 与 ZCode 分别注册为 `<主机名>-codex`、`<主机名>-vali`、`<主机名>-claude` 与 `<主机名>-zcode`，按客户端和 Hub 独立缓存 ID、保留别名、每分钟发送心跳，并自动同步各自的默认模型。同一客户端的多个窗口共用该客户端的记录。Codex 可用 `MISSION_AGENT_ID`，Vali/Claude/ZCode 可分别用 `MISSION_VALI_AGENT_ID` / `MISSION_CLAUDE_AGENT_ID` / `MISSION_ZCODE_AGENT_ID` 指定同类型身份，类型不匹配时不会发送心跳。可在看板或用 `/mission agent alias <别名>` 改名。更新后请重启所有旧会话。
+Codex、Vali、Claude、ZCode 与 Antigravity 分别注册为 `<主机名>-codex`、`<主机名>-vali`、`<主机名>-claude`、`<主机名>-zcode` 与 `<主机名>-antigravity`，按客户端和 Hub 独立缓存 ID、保留别名、每分钟发送心跳，并自动同步各自的默认模型。同一客户端的多个窗口共用该客户端的记录。Codex 可用 `MISSION_AGENT_ID`，Vali/Claude/ZCode/Antigravity 可分别用 `MISSION_VALI_AGENT_ID` / `MISSION_CLAUDE_AGENT_ID` / `MISSION_ZCODE_AGENT_ID` / `MISSION_ANTIGRAVITY_AGENT_ID` 指定同类型身份，类型不匹配时不会发送心跳。可在看板或用 `/mission agent alias <别名>` 改名。更新后请重启所有旧会话。
 
 将本机接入 `https://missionhubx.com`（Mission Hub），提供 **项目工程规则自动加载** 与 **`/project`（含 `fs`）、`/task`、`/worklog` 斜杠命令**，并可按需启用 **MCP 工具调用** 与 **本机集群节点（Node）自动接活**，支持 Antigravity / Claude / Codex(GPT) / ZCode / Vali / Custom CLI。
 
