@@ -55,6 +55,8 @@ fi
 BIN_NAME="mission-agy-node-${OS}-${ARCH}${EXT}"
 LOCAL_BIN="${SCRIPT_DIR}/${BIN_NAME}"
 
+BASE_URL="${MISSION_DOWNLOAD_BASE:-${MISSION_HUB_URL%/}/downloads}"
+
 requires_plugin_runtime=0
 case "${1:-}" in
   auth|files|project-hook|mcp|agent|excerpt-hash|wiki-asset) requires_plugin_runtime=1 ;;
@@ -65,16 +67,81 @@ usable_bin() {
   [[ "$requires_plugin_runtime" == "0" || "$("$1" --plugin-runtime-version 2>/dev/null)" == "2" ]]
 }
 
+# calc_sha256 计算本地文件的 SHA-256（兼容 macOS shasum 与 Linux sha256sum）。
+calc_sha256() {
+  if command -v shasum >/dev/null 2>&1; then
+    shasum -a 256 "$1" 2>/dev/null | awk '{print tolower($1)}'
+  elif command -v sha256sum >/dev/null 2>&1; then
+    sha256sum "$1" 2>/dev/null | awk '{print tolower($1)}'
+  fi
+}
+
+# maybe_update_bin 启动前按需比对远端 SHA256SUMS，发现新版本时校验并原子替换目标二进制。
+# 网络不可达、目录不可写或校验失败时静默降级为启动现有二进制，绝不阻断启动流程。
+maybe_update_bin() {
+  local target="$1"
+  [[ "${MISSION_NODE_LOCAL_ONLY:-}" == "1" ]] && return 0
+  [[ -n "${MISSION_AUTO_UPDATED_FROM:-}" ]] && return 0
+  case "$(printf '%s' "${MISSION_AUTO_UPDATE:-1}" | tr '[:upper:]' '[:lower:]')" in
+    0|false|no|off) return 0 ;;
+  esac
+  # 高频/瞬时辅助子命令跳过启动前联网检查，避免额外延迟。
+  case "$FIRST_ARG" in
+    project-hook|excerpt-hash|--plugin-runtime-version) return 0 ;;
+  esac
+  local target_dir
+  target_dir="$(dirname "$target")"
+  [[ -w "$target_dir" ]] || return 0
+
+  local local_sha
+  local_sha="$(calc_sha256 "$target")"
+  [[ -n "$local_sha" ]] || return 0
+
+  local sums expected_sha
+  sums="$(curl -fsSL --connect-timeout 2 --max-time 4 -H 'Cache-Control: no-cache' "${BASE_URL}/SHA256SUMS" 2>/dev/null || true)"
+  [[ -n "$sums" ]] || return 0
+  expected_sha="$(printf '%s\n' "$sums" | awk -v name="$BIN_NAME" '
+    NF >= 2 {
+      f = $2
+      sub(/^\*/, "", f)
+      sub(/^\.\//, "", f)
+      if (f == name) { print tolower($1); exit }
+    }
+  ')"
+  [[ "$expected_sha" =~ ^[0-9a-f]{64}$ ]] || return 0
+  [[ "$local_sha" == "$expected_sha" ]] && return 0
+
+  local tmp_bin="${target}.update.$$"
+  if curl -fsSL --connect-timeout 5 --max-time 60 "${BASE_URL}/${BIN_NAME}" -o "$tmp_bin" 2>/dev/null; then
+    chmod +x "$tmp_bin" 2>/dev/null || true
+    local got_sha
+    got_sha="$(calc_sha256 "$tmp_bin")"
+    if [[ "$got_sha" == "$expected_sha" ]] && usable_bin "$tmp_bin"; then
+      mv -f "$tmp_bin" "$target" 2>/dev/null || rm -f "$tmp_bin"
+      return 0
+    fi
+  fi
+  rm -f "$tmp_bin"
+}
+
+FIRST_ARG="${1:-}"
+
 # 优先使用插件目录中随包附带的二进制；否则缓存到用户本地目录并按需下载。
 if usable_bin "$LOCAL_BIN"; then
+  maybe_update_bin "$LOCAL_BIN"
   exec "$LOCAL_BIN" "$@"
 fi
 
 CACHE_DIR="${HOME}/.cache/mission-agy-node"
 CACHE_BIN="${CACHE_DIR}/${BIN_NAME}"
+if usable_bin "$CACHE_BIN"; then
+  maybe_update_bin "$CACHE_BIN"
+  exec "$CACHE_BIN" "$@"
+fi
 if ! usable_bin "$CACHE_BIN"; then
   path_bin="$(command -v mission-agy-node || true)"
   if usable_bin "$path_bin"; then
+    maybe_update_bin "$path_bin"
     exec "$path_bin" "$@"
   fi
   if [[ "${MISSION_NODE_LOCAL_ONLY:-}" == "1" ]]; then
@@ -99,7 +166,6 @@ if ! usable_bin "$CACHE_BIN"; then
     exit 0
   fi
   mkdir -p "$CACHE_DIR"
-  BASE_URL="${MISSION_DOWNLOAD_BASE:-${MISSION_HUB_URL%/}/downloads}"
   TMP_BIN="${CACHE_BIN}.tmp.$$"
   trap 'rm -f "$TMP_BIN"' EXIT
   curl -fsSL "${BASE_URL}/${BIN_NAME}" -o "$TMP_BIN"

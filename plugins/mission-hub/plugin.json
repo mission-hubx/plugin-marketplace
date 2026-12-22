@@ -4,7 +4,7 @@
   "displayName": "Mission Hub",
   "description": "Connect your AI coding client to Mission Hub for multi-agent project orchestration. Automatically injects project engineering rules, syncs local folders with Project Documents, enables /project, /task, and /worklog commands, and supports optional cluster Node execution.",
   "logo": "assets/logo.svg",
-  "version": "1.6.11",
+  "version": "1.6.14",
   "homepage": "https://missionhubx.com",
   "extensions": {
     "com.openai": {

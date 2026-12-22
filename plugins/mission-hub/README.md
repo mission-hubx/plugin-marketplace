@@ -1,4 +1,13 @@
-# Mission Hub Plugin (v1.6.11)
+# Mission Hub Plugin (v1.6.14)
+
+### 节点代码交付
+
+所有角色的代码变更都留在节点本地，开发人员 review 后手动推送。升级 Hub 后，待领取的任务也会关闭 Vali 自动推送。升级节点并重启后，普通任务和 A2A 任务都会收到此规则。CLI 和自定义命令通过子进程 Git 配置限制推送，不修改开发人员的 Git 配置。外部会话、清理环境变量的工具及直接访问仓库 API 的操作仍需通过仓库写权限控制。
+
+### 执行任务时读取附件
+
+更新 Hub 和节点后，节点会在启动执行器前下载当前 Mission 绑定任务的附件。严格权限模式下，请先在项目中授权执行节点浏览对应类型的任务。提示词会列出任务编号、文件名、字节数和本地路径。附件仅供参考，执行结束后自动清理。若下载失败，节点会报告失败并停止本次执行。
+
 
 在 macOS 上，`mcp codex` 在父进程退出后约 1 秒内停止。独立接单需要单独启动 `-mode node-only`。在目标 Git 仓库中，确认 Mission Hub 与 Codex CLI 已登录，再执行以下示例。请按项目调整模型和节点名。启动后会自动执行派发到该节点的任务，按 Ctrl+C 停止。
 
@@ -175,3 +184,9 @@ Antigravity 从 `mcp_config.json`、Claude Code 从 `.mcp.json`、Codex 从 `mcp
 ## /wiki 项目问答与代码查阅
 
 使用本插件的 `wiki` 技能。项目问题可用 `wiki_search_knowledge` 和 `wiki_search_code` 交叉检索，再用 `wiki_search_file` 定位、`wiki_read_file` 读取全文、方法或行段。需要副驾驶回答时可用 `wiki_ask`。例如 `/wiki read src/Calc.java 第 80 行前后 10 行`。工具由 Mission Hub 服务端通过 MCP 提供。
+
+## 节点多客户端调度
+
+以 `-mode node-only` 启动并保留 `MISSION_EXECUTOR=auto`。节点按本机缓存中的 Agent ID 或 A2A agentKey 选择客户端，未匹配时按模型路由。GPT、Codex 和 o1/o3/o4 使用 Codex，Gemini 使用 Antigravity（优先使用已配置的语言服务，否则调用 agy），Claude、Sonnet、Opus、Haiku 使用 Claude Code，GLM 和 ZCode 使用 ZCode。ZCode 使用其本地默认模型。已指定客户端时，冲突的模型系列回退到该客户端的默认模型。
+
+请在节点的 PATH 中提供已登录的客户端。安装新客户端后重启节点以更新注册能力。缺少目标客户端时任务会报错。设置 MISSION_EXECUTOR 为固定客户端可关闭自动路由。并发上限由 MISSION_NODE_MAX_AGENTS 控制。
