@@ -142,7 +142,7 @@ description: >-
 
 1. **项目任务模式（`/task create` 与默认 `/task start`）**：
    - 按优先级确定当前已选项目的 `projectId`，调用 `project_list` 核对项目存在且可见，并在创建清单中标明项目名称与 ID。若未选定，仅展示项目候选并引导 `/project bind` 或 `/project use`，不得调用 `task_create` 或 `mission_create`。
-   - 明确需求边界、交付物（`goal` / `nonGoals` / `acceptance` / `affectedFiles`）与子任务拆解清单，向用户展示后再显式传入已选 `projectId` 调用 `task_create`，确保每个新任务都归属该项目。
+   - 明确需求边界、交付物（`goal` / `nonGoals` / `acceptance` / `affectedFiles`）与子任务拆解清单，向用户展示后再显式传入已选 `projectId` 调用 `task_create`，确保每个新任务都归属该项目。拆解中如遇业务口径歧义或需要用户选择的方案分歧，禁止臆测，先调用 `mission_report_issue`（`issue_type="ba_clarification"`, `target_role="BA"`, `blocking=true`，列出背景与备选方案）上浮至「BA 需求澄清」中心。
    - 如任务间存在先后依赖，调用 `project_set_deps` 一次性建立无环依赖 DAG，并用 `project_get_deps` 汇报首波就绪任务。
 2. **显式 Mission 模式（`/task start --mission`）**：
    - 若提供 `--plan <file>`，读取该 JSON/Markdown 计划文件后直接提交 `mission_create`。
@@ -156,7 +156,7 @@ description: >-
    - 指定了 `T-xxx` 时调用 `task_get` 校验状态与前置依赖；未指定时优先领取首个就绪任务。
 3. 确认当前 Agent 标识（`MISSION_AGENT_ID` 或通过 `mission_register_agent` 获取的 `agent_id`）。
 4. 有指定模块时，向 task_list 和 task_claim 同时传入 projectId 和 module，只派发该模块中的就绪任务。执行以领取结果中的项目和任务模块为准。若当前阶段尚无排队派发，先调用 `task_dispatch(projectId, taskId, agent)`，再调用 `task_claim(agent, projectId)` 领取任务，严格遵循返回的 `prompt`（项目工程规则）、`permissions`（允许修改的文件路径）与 `spec`。
-5. 执行代码/测试改动，耗时较长时调用 `task_heartbeat(dispatchId, agent, pct, note)` 续租并汇报进度。
+5. 执行代码/测试改动，耗时较长时调用 `task_heartbeat(dispatchId, agent, pct, note)` 续租并汇报进度；如遇需要用户选择、业务规则歧义或验收口径不明确，禁止臆测，立即调用 `mission_report_issue`（`issue_type="ba_clarification"`, `target_role="BA"`, `blocking=true`，附带背景与备选方案）上浮至「BA 需求澄清」，并用 `task_heartbeat` 记录阻塞原因后暂停等待澄清。
 6. 运行编译/单测等验证命令后：
    - 如有门禁项，调用 `task_report_gate(projectId, taskId, gateId, status, detail)`；
    - 调用 `task_complete(dispatchId, agent, summary, filesChanged, branch, commit, idempotencyKey)` 提交结果（失败时调 `task_fail`）；
@@ -165,7 +165,7 @@ description: >-
 ### B. Mission 兼容模式
 1. 调用 `mission_list` / `mission_claim_item(mission_id, item_id, role)` 认领下一个依赖全部 `done` 的工作项。
 2. 阅读 `outcome`、验收 `checks`、`upstreamResults` 与黑板 `notes`。
-3. 执行改动并调用 `mission_report_progress` 汇报进度，必要时调用 `mission_note` 沉淀契约或发现。
+3. 执行改动并调用 `mission_report_progress` 汇报进度，必要时调用 `mission_note` 沉淀契约或发现；如遇需要用户选择或业务口径歧义，禁止臆测，立即调用 `mission_report_issue`（`mission_id`, `item_id`, `issue_type="ba_clarification"`, `target_role="BA"`, `blocking=true`）列出备选方案上浮至「BA 需求澄清」，并标记 `status="blocked"` 等待答复（恢复前通过 `mission_list_issues` 拉取 BA 结论）。
 4. 验证通过后调用 `mission_complete_item` 提交 `status`、`summary` 和 `verification` 证据。
 
 ## 循环持续处理上游任务（`loop`）
@@ -183,5 +183,5 @@ description: >-
    - **达到上限**：完成数量达到 `--max N` 时优雅停止并汇报剩余就绪任务。
    - **遇到阻塞 / 失败**：
      - 某任务验证失败时先记录 `task_fail` / `mission_complete_item(status="failed")`；若指定了 `--stop-on-fail` 或同一任务连续失败 2 次，立即停止并向用户汇报根因；
-     - 遇到需要人工拍板的决策、权限越界或上游全部被外部阻塞时，暂停循环并清晰列出阻塞原因。
+     - 遇到需要人工/用户选择的决策、业务口径歧义、权限越界或上游全部被外部阻塞时，先调用 `mission_report_issue`（`issue_type="ba_clarification"`, `target_role="BA"`, `blocking=true`，附带上下文与备选方案）上浮至「BA 需求澄清」，再暂停循环并清晰列出阻塞原因与已创建的问题单号。
    - **持续监听模式（`--watch`）**：当队列暂时为空但仍有上游任务在外部处理中时，如用户启用了 `--watch`，按 `--interval`（默认 60 秒）等待并继续拉取新就绪任务（优先使用定时调度工具而非空转 `sleep`）。

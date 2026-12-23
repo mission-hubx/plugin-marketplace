@@ -24,7 +24,7 @@ description: Query Mission Hub remote Wiki knowledge base, entity/relationship g
 - `/wiki <问题>` 同时用 `wiki_search_knowledge` 查询业务资料、用 `wiki_search_code` 搜索源码。两个工具均传 `project`、`query`，可设 `top_k`。用资料里的类名、方法名和业务字段继续搜。需要更多背景时调用 `wiki_get_article`、`wiki_get_context` 或 `wiki_reflect`。
 - `/wiki read <路径>` 调用 `wiki_read_file`。传项目 UUID、仓库相对路径 `path` 和可选 `repository`。不指定范围时读全文。无需建索引，仓库须已同步。
 - `/wiki search <路径> <关键词>` 调用 `wiki_search_file`，传上述参数及 `query`。用返回的行号继续读取上下文。
-- 如用户希望由副驾驶生成回答，调用 `wiki_ask`，传 `project`、`question`、`mode`（quick 或 reflect）。可传 `file` 对象指定仓库、路径、commit 和读取范围。此工具会将相关片段发送给项目配置的问答模型。
+- **默认不要主动调用 `wiki_ask`**（MCP 同步调用服务端大模型耗时较长、易触发客户端超时，优先直接组合使用 `wiki_search_knowledge`、`wiki_search_code`、`wiki_read_file`、`wiki_get_graph` 等原子工具检索并由当前 Agent 综合回答）。**仅在用户明确要求使用 `wiki_ask` 或服务端副驾驶问答时**才调用 `wiki_ask`，传 `project`、`question`、`mode`（quick 或 reflect）。可传 `file` 对象指定仓库、路径、commit 和读取范围。此工具会将相关片段发送给项目配置的问答模型。
 
 ## 精确读取
 

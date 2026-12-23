@@ -46,7 +46,7 @@ When the user asks the main/orchestrator agent to create or split a task/mission
 1. **梳理任务全局边界（Scope & Checks）**：
    - `goal` & `objective`：一句话总目标与最终可验收交付物。
    - `inScope` / `outOfScope`：明确做什么、不做什么，防止执行 Agent 偏航。
-   - `openQuestions`：列出仍需用户拍板的模糊点或前置依赖。
+   - `openQuestions`：列出仍需用户/BA 拍板的模糊点或前置依赖；凡涉及业务口径歧义或需用户做方案选择时，禁止臆测，同步调用 `mission_report_issue`（`issue_type="ba_clarification"`, `target_role="BA"`, `blocking=true`，附带背景与备选方案）上浮至「BA 需求澄清」中心。
    - `checks`：定义可验证的契约/验收检查项（`id`、`requirement`、`expected`），并在 `integrationCheckIds` 中标出集成验收项。
 2. **梳理子工作项 DAG（`workItems` 逐项拆解）**：
    - 将任务拆解为粒度适中、可独立交付与验证的无环有向图（DAG），每个工作项必须梳理清楚：
@@ -76,8 +76,9 @@ When the user asks to pick up or process tasks:
 1. **Inspect available work**: Call `mission_list` to find active missions, then `mission_get` with `mission_id` to inspect the full plan, work items, checks, and blackboard notes.
 2. **Claim a work item**: Call `mission_claim_item` with `mission_id` (and optional `item_id` or `role` filter to auto-pick the next runnable item whose `dependsOn` are all `done`).
 3. **Report progress during execution**: Call `mission_report_progress` periodically with `mission_id`, `item_id`, `pct` (0–100), `note`, and `status` (`running`, `verifying`, or `blocked`).
-4. **Share context on the blackboard**: Record important findings, architectural decisions, interface contracts, or warnings using `mission_note` (linking relevant `item_ids`).
-5. **Complete with verification evidence**: After running tests/checks, call `mission_complete_item` with:
+4. **Escalate user/BA choices to BA Clarification (遇选择必上浮)**: Whenever you encounter a requirement ambiguity, missing acceptance criteria, or multi-option business decision that needs user/BA confirmation, do NOT guess or proceed on assumptions. Call `mission_report_issue` with `mission_id`, `item_id`, `issue_type="ba_clarification"`, `target_role="BA"`, `blocking=true`, and clear context + candidate options, then mark the item `blocked` via `mission_report_progress`. Before resuming a blocked item, call `mission_list_issues` to read the BA's resolution.
+5. **Share context on the blackboard**: Record important findings, architectural decisions, interface contracts, or warnings using `mission_note` (linking relevant `item_ids`).
+6. **Complete with verification evidence**: After running tests/checks, call `mission_complete_item` with:
    - `status`: `"done"` or `"failed"`
    - `summary`: concise summary of changes or failure cause
    - `verification`: concrete commands run and check results
@@ -102,4 +103,4 @@ For unattended use, set `MISSION_TOKEN` or save a long-lived token from https://
 
 ## /wiki 项目问答与代码查阅
 
-使用本插件的 `wiki` 技能。项目问题可用 `wiki_search_knowledge` 和 `wiki_search_code` 交叉检索，再用 `wiki_search_file` 定位、`wiki_read_file` 读取全文、方法或行段。需要副驾驶回答时可用 `wiki_ask`。例如 `/wiki read src/Calc.java 第 80 行前后 10 行`。工具由 Mission Hub 服务端通过 MCP 提供。
+使用本插件的 `wiki` 技能。项目问题可用 `wiki_search_knowledge` 和 `wiki_search_code` 交叉检索，再用 `wiki_search_file` 定位、`wiki_read_file` 读取全文、方法或行段。默认由当前 Agent 组合原子工具综合回答，仅在用户明确要求使用 `wiki_ask` 或服务端副驾驶问答时才调用 `wiki_ask`。例如 `/wiki read src/Calc.java 第 80 行前后 10 行`。工具由 Mission Hub 服务端通过 MCP 提供。

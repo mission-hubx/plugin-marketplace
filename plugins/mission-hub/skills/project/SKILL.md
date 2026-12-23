@@ -112,7 +112,7 @@ description: >-
 3. **输出结构化拆解分析报告**：
    - **现状与约束**：现有架构、关键文件及边界条件；
    - **方案对比与推荐**：列出 1–2 个可行方案、利弊权衡及推荐结论；
-   - **风险与待澄清项（Open Questions）**：标出需要产品/用户拍板的决策点；
+   - **风险与待澄清项（Open Questions）**：标出需要产品/BA/用户拍板的决策点；凡涉及需要用户选择的业务分歧，除在报告中列出外，还应调用 `mission_report_issue`（`issue_type="ba_clarification"`, `target_role="BA"`, `blocking=true`，附带背景与备选方案）上浮至「BA 需求澄清」中心；
    - **任务拆解与依赖草案**：给出建议的任务清单（含交付物、验收标准、影响文件及先后依赖 DAG）。
 4. **沉淀与落地**：
    - 如关联项目任务可调用 `task_comment` / `task_update_spec` 沉淀结论；如关联 Mission 可调用 `mission_note` 写入黑板（`decision` / `interface` / `warning`）；
@@ -222,7 +222,7 @@ bash <插件目录>/bin/start.sh excerpt-hash docs/fs/order-export.md 42 78
    - `dependsOn`：任务间先后依赖关系（必须无环）
 3. **展示拆解清单等待确认**：先标明 **目标项目** 与 **FS 绑定范围（整个项目 / 指定模块）**，再按依赖波次输出结构化清单，清晰列出每个任务的：
    - 临时编号、**所属模块（`module`）**、标题、类型、**原文档行范围（`docPath#Lstart-Lend [section]`）**、前置依赖、核心验收标准
-   - 如有需求歧义或未决项，单独列出「待澄清问题（Open Questions）」
+   - 如有需求歧义、缺失验收口径或需要用户做方案选择的未决项，**禁止臆测拍板**：除在回复中单独列出「待澄清问题（Open Questions）」外，必须调用 `mission_report_issue`（`issue_type="ba_clarification"`, `target_role="BA"`, `blocking=true`，在 `description` 中写明原文档路径/行号、已查 Wiki/代码结果与备选方案）上浮至「BA 需求澄清」中心，待澄清后再落盘对应受影响任务
    - 若指定了 `--dry-run`，到此结束不落盘。
 4. **写入 Taskboard**：用户确认后：
    - 若该 FS 尚未绑定或绑定信息有更新，先调用 `project_bind_fs(projectId, docPath, module, title)` 完成绑定；
@@ -261,4 +261,4 @@ bash <插件目录>/bin/start.sh excerpt-hash docs/fs/order-export.md 42 78
 
 ## /wiki 项目问答与代码查阅
 
-使用本插件的 `wiki` 技能。项目问题可用 `wiki_search_knowledge` 和 `wiki_search_code` 交叉检索，再用 `wiki_search_file` 定位、`wiki_read_file` 读取全文、方法或行段。需要副驾驶回答时可用 `wiki_ask`。例如 `/wiki read src/Calc.java 第 80 行前后 10 行`。工具由 Mission Hub 服务端通过 MCP 提供。
+使用本插件的 `wiki` 技能。项目问题可用 `wiki_search_knowledge` 和 `wiki_search_code` 交叉检索，再用 `wiki_search_file` 定位、`wiki_read_file` 读取全文、方法或行段。默认由当前 Agent 组合原子工具综合回答，仅在用户明确要求使用 `wiki_ask` 或服务端副驾驶问答时才调用 `wiki_ask`。例如 `/wiki read src/Calc.java 第 80 行前后 10 行`。工具由 Mission Hub 服务端通过 MCP 提供。

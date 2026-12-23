@@ -3,7 +3,7 @@
   "displayName": "Mission Hub",
   "description": "Connect your AI coding client (Codex, Claude Code, Antigravity, ZCode, Vali, or custom CLI) to Mission Hub for multi-agent engineering orchestration—auto-injecting project rules on every session, syncing project docs, enabling /project, /task, and /worklog commands, and supporting autonomous cluster Node execution.",
   "logo": "assets/logo.svg",
-  "version": "1.6.14",
+  "version": "1.6.15",
   "homepage": "https://missionhubx.com",
   "suggestedPrompts": [
     "/project list 查看并切换当前绑定的项目",

@@ -1,4 +1,4 @@
-# Mission Hub Plugin (v1.6.14)
+# Mission Hub Plugin (v1.6.15)
 
 ### 节点代码交付
 
@@ -183,7 +183,7 @@ Antigravity 从 `mcp_config.json`、Claude Code 从 `.mcp.json`、Codex 从 `mcp
 
 ## /wiki 项目问答与代码查阅
 
-使用本插件的 `wiki` 技能。项目问题可用 `wiki_search_knowledge` 和 `wiki_search_code` 交叉检索，再用 `wiki_search_file` 定位、`wiki_read_file` 读取全文、方法或行段。需要副驾驶回答时可用 `wiki_ask`。例如 `/wiki read src/Calc.java 第 80 行前后 10 行`。工具由 Mission Hub 服务端通过 MCP 提供。
+使用本插件的 `wiki` 技能。项目问题可用 `wiki_search_knowledge` 和 `wiki_search_code` 交叉检索，再用 `wiki_search_file` 定位、`wiki_read_file` 读取全文、方法或行段。默认由当前 Agent 组合原子工具综合回答，仅在用户明确要求使用 `wiki_ask` 或服务端副驾驶问答时才调用 `wiki_ask`。例如 `/wiki read src/Calc.java 第 80 行前后 10 行`。工具由 Mission Hub 服务端通过 MCP 提供。
 
 ## 节点多客户端调度
 
