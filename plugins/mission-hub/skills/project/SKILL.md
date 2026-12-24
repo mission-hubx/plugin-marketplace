@@ -259,6 +259,19 @@ bash <插件目录>/bin/start.sh excerpt-hash docs/fs/order-export.md 42 78
 1. 调用 `project_list` 查看当前项目所有已绑定的 `fsDocs`（含绑定范围：整个项目 / 具体模块）与 `modules`。
 2. 对目标文档调用 `task_list(projectId, docPath="<docPath>")` 并读取本地 `<docPath>`，按行号升序列出 `docPath#Lstart-Lend [section]`、`key`、`module`、`title`、`status`、`stage`，并对比当前文档的 `excerptHash`，标出已漂移或尚未覆盖的段落。
 
+## 用户故事协作（BA Agent 与开发 Agent）
+
+项目提供独立的用户故事域，支持 Jira 风格分类（归属、模块、优先级、动态任务配置类型）与严格绑定的项目成员人员（经办人、报告人、开发人员、测试人员），并暴露以下 MCP 工具（省略 `projectId` 时自动使用当前绑定的主项目）：
+
+- **BA Agent 创建与维护用户故事**：
+  - `story_create`：创建用户故事。支持动态指定系统「任务配置」中已启用的 `storyType`（默认 `story`，可选 `epic`/`dev`/`task`/`bug`/`general` 或自定义启用类型），以及 `category`、`module`、`priority`、`assignee`/`reporter`/`developer`/`tester`（按项目成员 userId、邮箱或姓名匹配）。
+  - `story_update`：当故事处于 **`not_started`（未开始）** 状态时，直接更新标题、描述、验收标准（自动记录新版本）以及分类与人员信息；若故事已开始（`in_progress` 或已有开发同步基线），覆盖正文会被拒绝（返回 `story_already_started_use_append`），此时须改用 `story_append`。
+  - `story_append`：故事开始后用于追加增量需求内容与新增验收标准，保留原始基线并生成递增版本号的 `append` 修订记录。
+- **开发 Agent 按人员拉取并基于最新差异创建开发任务**：
+  - `story_list(developer="<姓名|邮箱|userId>", pendingDiffOnly=true)`：按指定开发人员拉取待处理或有未消费增量差异的用户故事。
+  - `story_get(story)` / `story_get_diff(story)`：查看完整故事与精准增量差异（`isInitial=true` 时基于全量内容拆解；`isInitial=false` 时严格基于 `pendingRevisions` / `deltaMarkdown` 的最新追加内容拆解，避免重复建单）。
+  - `story_create_dev_tasks(story, tasks=[...])`：批量创建并关联 Taskboard 开发任务（自动继承模块与开发人员、将未开始的故事自动推进为 `in_progress`，并同步更新 `devSyncedVersion`）。
+
 ## /wiki 项目问答与代码查阅
 
 使用本插件的 `wiki` 技能。项目问题可用 `wiki_search_knowledge` 和 `wiki_search_code` 交叉检索，再用 `wiki_search_file` 定位、`wiki_read_file` 读取全文、方法或行段。默认由当前 Agent 组合原子工具综合回答，仅在用户明确要求使用 `wiki_ask` 或服务端副驾驶问答时才调用 `wiki_ask`。例如 `/wiki read src/Calc.java 第 80 行前后 10 行`。工具由 Mission Hub 服务端通过 MCP 提供。
