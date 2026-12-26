@@ -5,6 +5,8 @@ description: Query Mission Hub remote Wiki knowledge base, entity/relationship g
 
 # Mission Hub 项目问答
 
+用户明确要求把当前对话分享到 Mission Hub Wiki 时，使用同插件的 [share-chat](../share-chat/SKILL.md) 技能。
+
 ## 启用前提（未配置时禁止主动触发）
 
 仅在满足以下任一条件时使用本技能及 `wiki_*` MCP 工具：

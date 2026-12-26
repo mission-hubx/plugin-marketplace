@@ -2,9 +2,9 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "mission-hub",
   "displayName": "Mission Hub",
-  "description": "Connect your AI coding client to Mission Hub for multi-agent project orchestration. Automatically injects project engineering rules, syncs local folders with Project Documents, enables /project, /task, and /worklog commands, and supports optional cluster Node execution.",
+  "description": "Connect your AI coding client to Mission Hub for multi-agent project orchestration. Automatically injects project engineering rules, syncs local folders with Project Documents, enables /project, /task, /worklog, and /share-chat commands, and supports optional cluster Node execution.",
   "logo": "assets/logo.svg",
-  "version": "1.6.16",
+  "version": "1.6.17",
   "homepage": "https://missionhubx.com",
   "extensions": {
     "com.openai": {
@@ -18,7 +18,7 @@
         "category": "Productivity",
         "capabilities": ["Read", "Write"],
         "websiteURL": "https://missionhubx.com",
-        "defaultPrompt": ["登录 Mission Hub", "查看我绑定的 Mission Hub 项目"],
+        "defaultPrompt": ["登录 Mission Hub", "查看我绑定的 Mission Hub 项目", "把当前对话分享到 Mission Hub Wiki"],
         "brandColor": "#7C3AED",
         "composerIcon": "./assets/logo.svg",
         "logo": "./assets/logo.svg"
@@ -28,6 +28,7 @@
   "suggestedPrompts": [
     "/mission setup 连接 Mission Hub",
     "/project list 查看并切换当前绑定的项目",
-    "/task status 查看当前项目任务进度与执行状态"
+    "/task status 查看当前项目任务进度与执行状态",
+    "/share-chat 将当前对话分享到 Mission Hub Wiki"
   ]
 }

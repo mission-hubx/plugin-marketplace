@@ -5,6 +5,8 @@ description: Set up and sign in to Mission Hub, manage authentication, then use 
 
 # Mission Hub — 账户认证与 MCP 工作流
 
+用户明确要求把当前对话分享到 Mission Hub Wiki 时，使用同插件的 [share-chat](../share-chat/SKILL.md) 技能。
+
 认证适用于整个 Mission Hub，执行前无需选择项目或调用 MCP 工具。以下命令使用本技能所属插件内的 `bin/start.sh`。执行时使用脚本的绝对路径。在 Claude Code 中使用宿主展开后的 `${CLAUDE_PLUGIN_ROOT}/bin/start.sh` 路径。
 
 | 会话命令 | 本地命令 |

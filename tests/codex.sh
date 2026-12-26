@@ -26,6 +26,7 @@ root = home / "plugins/cache/plugin-marketplace/mission-hub" / plugin["version"]
 assert server["transport"]["args"] == [str(root / "bin/start.sh"), "mcp"]
 for skill in ("mission", "project", "task", "worklog", "wiki", "share-chat"):
     assert (root / "skills" / skill / "SKILL.md").is_file()
+assert (root / "skills/share-chat/scripts/submit.py").is_file()
 PY
 
 export MISSION_AUTH_BIN=/bin/echo

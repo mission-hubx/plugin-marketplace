@@ -1,4 +1,4 @@
-# Mission Hub Plugin (v1.6.16)
+# Mission Hub Plugin (v1.6.17)
 
 ### 节点代码交付
 
@@ -180,6 +180,12 @@ Antigravity 从 `mcp_config.json`、Claude Code 从 `.mcp.json`、Codex 从 `mcp
   }
 }
 ```
+
+## /share-chat 分享对话到项目 Wiki
+
+登录后，在要分享的会话里说「把这段对话分享到 Mission Hub Wiki」或「只把最近两轮以纯文字分享到 Mission Hub 的订单项目」。Codex 可选择 `mission-hub:share-chat`，Antigravity（反重力）可用 `/share-chat`，Claude Code 可用 `/mission-hub:share-chat`。Vali、ZCode 等加载插件技能的客户端也可用自然语言触发。
+
+[share-chat](./skills/share-chat/SKILL.md) 默认按轮次保留当前可见对话，脱敏后提交，原位引用可安全上传的附件。目标不明确时先选项目。提交后按回执路径到项目 Wiki 的「知识审核」查看待审核的 `ai_chat` 词条。宿主未展示 Wiki 写入工具时，可通过 Python 3 和插件本地 MCP 代理提交。
 
 ## /wiki 项目问答与代码查阅
 
