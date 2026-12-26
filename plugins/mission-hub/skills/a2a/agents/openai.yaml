@@ -1,0 +1,4 @@
+interface:
+  display_name: "A2A 跨 Agent 协作"
+  short_description: "发现其他在线 Agent 并进行多轮双向沟通"
+  default_prompt: "用 $a2a 查看当前可通信的 Agent 列表，并向指定 Agent 发送协作消息。"

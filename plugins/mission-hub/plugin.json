@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "mission-hub",
   "displayName": "Mission Hub",
-  "description": "Connect your AI coding client to Mission Hub for multi-agent project orchestration. Automatically injects project engineering rules, syncs local folders with Project Documents, enables /project, /task, /worklog, and /share-chat commands, and supports optional cluster Node execution.",
+  "description": "Connect your AI coding client to Mission Hub for multi-agent project orchestration. Automatically injects project engineering rules, syncs local folders with Project Documents, enables /project, /task, /worklog, /share-chat, and /a2a commands, and supports optional cluster Node execution.",
   "logo": "assets/logo.svg",
   "version": "1.6.17",
   "homepage": "https://missionhubx.com",
@@ -29,6 +29,7 @@
     "/mission setup 连接 Mission Hub",
     "/project list 查看并切换当前绑定的项目",
     "/task status 查看当前项目任务进度与执行状态",
-    "/share-chat 将当前对话分享到 Mission Hub Wiki"
+    "/share-chat 将当前对话分享到 Mission Hub Wiki",
+    "/a2a 查看可通信的其他 Agent 并发起跨 Agent 对话"
   ]
 }

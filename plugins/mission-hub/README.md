@@ -107,6 +107,7 @@ mkdir -p ~/.mission-hub && echo '<YOUR_MISSION_TOKEN>' > ~/.mission-hub/token
 - **`/project fs`**：将 FS/需求文档绑定到项目或指定模块并拆解生成任务项（自动记录项目、模块归属与原文档精确行信息 `spec.sourceRefs`），支持 `bind` / `split` / `sync`（`update`） / `diff` / `status`，文档更新后自动比对决定新增、更新或仅刷新行号偏移
 - **`/task`**：统一任务全生命周期命令（以 Taskboard 为主，兼容 Mission 调度），支持 `list` / `status` / `triage` / `create`（`start`） / `attach` / `claim`（`run`） / `loop`（循环持续处理上游任务） / `comment` / `advance` / `approve` / `decide` / `resume` / `cancel` / `replay` / `node status|start|stop`
 - **`/worklog`**：整理并上报或查询 2 小时对齐的工时记录
+- **`/a2a`**：发现同账号或同群组的其他 Agent（执行节点 / MCP Agent），通过 `a2a_list_agents`、`a2a_send_message`、`a2a_check_inbox`、`a2a_reply`、`a2a_get_conversation` 进行持久化多轮双向沟通
 
 ## 双向同步项目文件夹
 
