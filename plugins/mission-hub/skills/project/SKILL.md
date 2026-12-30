@@ -58,9 +58,9 @@ description: >-
   解除本地项目绑定；可展示当前仓库 git remote 匹配的候选项目，但不自动选定。
 
 /project sync
-  立即从 Mission Hub 拉取当前项目的工程规则、项目专属 Skills 与插件清单，
-  同步落盘到工作区 .mission-hub/synced/（不修改仓库原有目录，自动写入本机 .git/info/exclude），
-  并清理切换项目后残留的旧项目 Skill。
+  立即从 Mission Hub 拉取当前项目的全量运行上下文（工程规则、全部项目专属 Skills 与插件清单），
+  单向同步落盘到工作区隔离目录 .mission-hub/synced/（不修改仓库与客户端原生目录，自动写入本机 .git/info/exclude），
+  并清理切换项目后残留的旧项目 Skill。如需向 Hub 上传本地 Skill 或将单个 Skill 拉取到客户端原生目录编辑/启用，请使用 `/project skills`。
 
 /project files <status|push|pull|sync> --folder <本地目录> [--project <项目ID>] [--prefix <项目内目录>] [--delete] [--prefer local|mission]
   调用插件目录下的 `bash bin/start.sh files`，原样传入参数。
