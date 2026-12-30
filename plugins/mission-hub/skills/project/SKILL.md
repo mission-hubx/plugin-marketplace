@@ -1,9 +1,9 @@
 ---
 name: project
 description: >-
-  Select, bind, switch, sync, inspect, analyze and maintain modules in an existing
-  Mission Hub Taskboard project
-  (/project list|bind|use|switch|sync|status|unbind|analysis|modules|fs|tasks|run|files).
+  Select, bind, switch, sync, inspect, analyze and maintain modules, rules and
+  project skills in an existing Mission Hub Taskboard project
+  (/project list|bind|use|switch|sync|status|unbind|analysis|modules|rules|skills|fs|tasks|run|files).
   Triggered via /project in the chat input.
 ---
 
@@ -76,6 +76,13 @@ description: >-
 /project rules [add|sync]
   查看或更新当前项目的工程/代码规则（支持读取现有规则、追加手写规则或维护多个独立规则文件）。
 
+/project skills <list|upload|pull|delete> ...
+  调用插件目录下的 `bash bin/start.sh skills`（Go 原生命令，经由 Taskboard MCP 传输），支持：
+  - `list [--project <id>]`：查看项目已有 Skills 及附属文件清单；
+  - `upload <本地目录、SKILL.md 或本地 Agent Skill 名称> [--project <id>] [--name <名称>] [--files-mode replace|merge] [--dry-run]`：自动打包本地 Skill（SKILL.md + scripts/ 等全部文本文件，保留可执行权限）上传到项目 Skills；
+  - `pull <skill名称> | --all [--project <id>] [--out <目标目录，默认 .agents/skills>] [--overwrite] [--dry-run]`：从项目拉取指定单个或全部 Skills 到本地目录并还原可执行权限；
+  - `delete <skill名称> [--project <id>]`：删除项目中的指定 Skill。
+
 /project analysis [需求/主题/T-xxx]
   基于已选项目的需求、工程规则与代码库做拆解分析：输出架构现状与约束、方案对比、
   风险与待澄清项、任务拆解草案（含依赖 DAG）；用户确认后可直接落盘为项目任务。
@@ -103,17 +110,34 @@ description: >-
    - **维护多个独立规则文件**：通过 `conventionFiles` 一次传入一个或多个 `{name, content, mode?}`（支持 `.md`、`.mdc`、`.markdown`、`.txt`、`.cursorrules`；单文件 `mode` 默认为 `"replace"`，传 `"append"` 可向已有文件末尾追加），未提及的规则文件保持不变；如需删除指定规则文件，通过 `removeFiles` 传入文件名列表。
 3. 写入要求项目管理员权限与 `tasks:write`；若权限不足，输出建议追加的规则正文与目标文件名，提示在项目设置「工程规则」页保存。写入成功后回读并向用户汇报当前已用字节数与规则文件清单。
 
-## 上传与管理项目技能（Skills，含附属脚本）
+## 上传与拉取项目技能（Skills，含附属脚本）
 
-用户要求通过 MCP 查看、上传或更新项目专属 Skill（包含 `SKILL.md` 及 `scripts/`、`references/` 等附属文件）时采用此流程：
+用户要求把本地 Agent 的 Skill 打包上传到 Mission Hub 项目 Skill，或从 Mission Hub 拉取指定单个/全部项目 Skill 到本地目录时，统一通过插件 Go CLI（`bash <plugin_dir>/bin/start.sh skills`，底层走 Taskboard MCP）执行：
 
-1. 确认已选项目，先调用 `project_list_skills(projectId)` 查看项目已有的 Skills 与附属文件清单。
-2. 读取本地目标 Skill 目录中的 `SKILL.md` 以及附属脚本/文本文件（自动跳过 `.git/`、`node_modules/` 和二进制文件；`.sh`/`.bash`/`.zsh` 或 `#!` shebang 文件设置 `executable: true`），调用 `project_upsert_skill` 上传：
-   - 整包上传/全量同步本地目录：传 `name`、`description`、`content`（`SKILL.md` 正文）、`files: [{ path, content, executable }]`，默认 `filesMode: "replace"` 整体替换附属文件。
-   - 增量更新单个脚本或删除旧脚本：传 `filesMode: "merge"` 与 `files` / `removeFiles`。
-   - 关联外部仓库或本地目录来源：传 `source`（如 `owner/repo/skills/foo` 或 `/abs/path`）。
-3. 如需移除 Skill，调用 `project_delete_skill(projectId, name)`。
-4. 写入要求项目管理员权限与 `tasks:write`；上传成功后可调用 `/project sync` 立即同步到本机 `.mission-hub/synced/skills/<name>/`。
+1. **查看已有 Skills**：
+   ```bash
+   bash <plugin_dir>/bin/start.sh skills list [--project <projectId>]
+   ```
+   也可直接调用 MCP 工具 `project_list_skills(projectId)`。
+2. **打包上传本地 Agent Skill 到 Mission Hub**：
+   ```bash
+   bash <plugin_dir>/bin/start.sh skills upload <本地 Skill 目录、SKILL.md 或本地 Agent Skill 名称> \
+     [--project <projectId>] [--name <skill-name>] [--files-mode replace|merge] [--dry-run]
+   ```
+   - 仅传 Skill 名称（不含 `/`）时，会自动在 `.agents/skills`、`.claude/skills`、`.cursor/skills`、`~/.agents/skills`、`~/.claude/skills`、`~/.cursor/skills`、`~/.gemini/antigravity/skills` 中查找对应目录。
+   - 省略 `--project` 时自动按 `MISSION_PROJECT_ID` → `.mission-hub/project.json` → `~/.mission-hub/active-project.json` 解析目标项目。
+   - 自动解析 `SKILL.md` frontmatter 中的 `name`/`description`，递归打包全部附属文本文件（自动跳过 `.git/`、`node_modules/`、符号链接与二进制文件），并根据原文件 `+x` 权限、`.sh/.bash/.zsh` 扩展名或 `#!` shebang 自动标记 `executable: true`，经由 MCP `project_upsert_skill` 上传。
+3. **拉取指定单个或全部项目 Skill 到本地**：
+   ```bash
+   bash <plugin_dir>/bin/start.sh skills pull <skill-name> [--project <projectId>] [--out .agents/skills] [--overwrite] [--dry-run]
+   bash <plugin_dir>/bin/start.sh skills pull --all [--project <projectId>] [--out .agents/skills] [--overwrite]
+   ```
+   - 经由 MCP `project_list_skills(includeContent=true)` 拉取，完整还原 `<out>/<name>/SKILL.md`、子目录脚本与可执行权限（`chmod +x`）；目标目录已存在时默认保护，传入 `--overwrite` 覆写。
+4. **删除项目 Skill**：
+   ```bash
+   bash <plugin_dir>/bin/start.sh skills delete <skill-name> [--project <projectId>]
+   ```
+5. 写入与删除要求项目管理员权限与 `tasks:write`；上传成功后可执行 `/project sync` 立即同步到工作区 `.mission-hub/synced/skills/<name>/`。
 
 ## 执行步骤
 
