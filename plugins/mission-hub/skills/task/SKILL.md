@@ -117,7 +117,7 @@ description: >-
 ```json
 {
   "projectId": "<project-uuid>",
-  "projectName": "HK-OMS项目",
+  "projectName": "示例项目",
   "mode": "loop",
   "state": "running",
   "startedAt": "2026-12-06T12:00:00Z",
