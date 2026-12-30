@@ -1,15 +1,15 @@
 ---
 name: task
 description: >-
-  Unified /task command centered on Taskboard (with Mission Hub compatibility):
+  Unified /task command centered on Mission Hub project tasks (with Mission orchestration compatibility):
   list, status, triage, create/start, attach, claim/run, loop, comment, advance,
   approve/decide, resume, cancel, replay, and local cluster node management.
   Triggered via /task in the chat input.
 ---
 
-# /task — 统一任务命令（Taskboard 为主，兼容 Mission 调度）
+# /task — 统一任务命令（项目任务为主，兼容 Mission 调度）
 
-通过 `/task` 统一管理当前绑定项目（Taskboard）下任务的全生命周期——涵盖需求分级、拆解创建、状态看板、认领执行、循环消费上游任务、审批与阻塞恢复、历史回放及本机节点运维。`/task create` 必须先明确选定已有项目（`MISSION_PROJECT_ID`、`/project bind` 或 `/project use`）；显式使用 `/task start --mission` 时才创建 Mission。
+通过 `/task` 统一管理当前绑定项目下任务的全生命周期——涵盖需求分级、拆解创建、状态看板、认领执行、循环消费上游任务、审批与阻塞恢复、历史回放及本机节点运维。`/task create` 必须先明确选定已有项目（`MISSION_PROJECT_ID`、`/project bind` 或 `/project use`）；显式使用 `/task start --mission` 时才创建 Mission。
 
 ## 支持的子命令
 
@@ -85,11 +85,11 @@ description: >-
 
 ## 模式自动判定
 
-1. **项目任务模式（Taskboard，优先）**：满足以下任一条件时走项目任务闭环：
+1. **项目任务模式（优先）**：满足以下任一条件时走项目任务闭环：
    - 传入了项目任务号（如 `T-001`）；
    - 未显式传入 `--mission`，且按绑定优先级解析到了已选 `projectId`（`MISSION_PROJECT_ID` > `<workspace>/.mission-hub/project.json` > `~/.mission-hub/active-project.json`）；当前仓库 `git remote` 仅用于提示候选项目，不作为任务创建的绑定依据。
 2. **Mission 兼容模式**：显式指定了 `--mission <id>`，或当前未绑定项目且存在活跃 Mission 时，走 Mission 工作项闭环；`/task create` 永不自动切换到此模式。
-3. **自动维护身份与模型**：首次调用 Mission/Taskboard 工具前，确保已通过 `mission_register_agent` 获取 `agent_id`（上报当前 `tool` 与执行 `model`）。
+3. **自动维护身份与模型**：首次调用 Mission Hub MCP 工具前，确保已通过 `mission_register_agent` 获取 `agent_id`（上报当前 `tool` 与执行 `model`）。
 4. **参数容错**：用户仅输入 `/task` 时，等价于 `/task list` 并顺带给出常用子命令提示。
 
 ## 执行状态看板（`status`）
@@ -150,7 +150,7 @@ description: >-
 
 ## 单次执行闭环（`claim` / `run`）
 
-### A. 项目任务模式（Taskboard）
+### A. 项目任务模式
 1. 确定当前 `projectId`（若未绑定则提示先用 `/project list` + `/project use` 或 `/project bind`）。
 2. 调用 `project_get_deps(projectId)` 获取就绪任务列表（`ready`）：
    - 指定了 `T-xxx` 时调用 `task_get` 校验状态与前置依赖；未指定时优先领取首个就绪任务。

@@ -2,14 +2,14 @@
 name: project
 description: >-
   Select, bind, switch, sync, inspect, analyze and maintain modules, rules and
-  project skills in an existing Mission Hub Taskboard project
+  project skills in an existing Mission Hub project
   (/project list|bind|use|switch|sync|status|unbind|analysis|modules|rules|skills|fs|tasks|run|files).
   Triggered via /project in the chat input.
 ---
 
 # /project — 选择现有项目并在该项目下工作
 
-通过 `/project` 从 Mission Hub「项目协作（Taskboard）」中选择已有项目，将当前工作区或全局会话绑定到该项目，再开展项目分析、FS 拆解和任务工作。`/project` 不创建项目；选定项目后使用 `/task create` 在该项目下创建任务。
+通过 `/project` 从 Mission Hub「项目协作」中选择已有项目，将当前工作区或全局会话绑定到该项目，再开展项目分析、FS 拆解和任务工作。`/project` 不创建项目；选定项目后使用 `/task create` 在该项目下创建任务。
 
 `/project modules`、`/project analysis`、`/project fs`、`/project files`、`/project sync` 及项目任务操作必须先确定一个已选项目（`MISSION_PROJECT_ID`、工作区绑定或全局活跃项目）。`/project list`、`/project bind`、`/project use` 可用于首次选择。仅匹配到 Git Remote 时，先展示候选项目并通过 `/project bind` 或 `/project use` 明确选定，再继续操作。没有已选项目时不得对项目或任务执行写入。
 
@@ -77,7 +77,7 @@ description: >-
   查看或更新当前项目的工程/代码规则（支持读取现有规则、追加手写规则或维护多个独立规则文件）。
 
 /project skills <list|upload|pull|delete> ...
-  调用插件目录下的 `bash bin/start.sh skills`（Go 原生命令，经由 Taskboard MCP 传输，适配 Codex / Claude / Grok / Antigravity 反重力四大客户端），支持：
+  调用插件目录下的 `bash bin/start.sh skills`（Go 原生命令，经由统一 Mission Hub MCP `/v1/mcp` 传输，适配 Codex / Claude / Grok / Antigravity 反重力四大客户端），支持：
   - `list [--project <id>]`：查看项目已有 Skills 及附属文件清单；
   - `upload <本地目录、SKILL.md 或本地 Agent Skill 名称> [--project <id>] [--client codex|claude|grok|antigravity] [--name <名称>] [--files-mode replace|merge] [--dry-run]`：自动打包本地 Skill（SKILL.md + scripts/ 等全部文本文件，保留可执行权限）上传到项目 Skills；
   - `pull <skill名称> | --all [--project <id>] [--client codex|claude|grok|antigravity|all] [--scope workspace|global] [--out <目标目录>] [--overwrite] [--dry-run]`：从项目拉取指定单个或全部 Skills 到对应客户端目录并还原可执行权限；
@@ -112,7 +112,7 @@ description: >-
 
 ## 上传与拉取项目技能（Skills，含附属脚本）
 
-用户要求把本地 Agent 的 Skill 打包上传到 Mission Hub 项目 Skill，或从 Mission Hub 拉取指定单个/全部项目 Skill 到本地目录时，统一通过插件 Go CLI（`bash <plugin_dir>/bin/start.sh skills`，底层走 Taskboard MCP）执行：
+用户要求把本地 Agent 的 Skill 打包上传到 Mission Hub 项目 Skill，或从 Mission Hub 拉取指定单个/全部项目 Skill 到本地目录时，统一通过插件 Go CLI（`bash <plugin_dir>/bin/start.sh skills`，底层走统一 Mission Hub MCP `/v1/mcp`）执行：
 
 1. **查看已有 Skills**：
    ```bash
@@ -143,7 +143,7 @@ description: >-
 ## 执行步骤
 
 ### 1. 列出 / 解析目标项目
-- 调用 Taskboard MCP 工具 `project_list` 获取所有可见项目。
+- 调用 MCP 工具 `project_list` 获取所有可见项目。
 - 若用户传入的是项目名称关键字、项目 ID 或列表序号，模糊匹配唯一项目；若有多个候选或未传参数（如仅输入 `/project use`），列出候选项目让用户选择。
 - 项目不存在时提示先在 Mission Hub 创建项目，不通过 `/project` 创建。
 
@@ -173,7 +173,7 @@ description: >-
 
 ## FS 文档命令 — 绑定并拆解 FS 文档生成任务项（含项目/模块归属与原文档行信息）
 
-通过 `/project fs` 将本地功能规格文档（FS / PRD / 需求文档）**绑定到指定项目或项目下的具体模块**，并拆解为当前项目（Taskboard）下的结构化任务项与依赖 DAG：
+通过 `/project fs` 将本地功能规格文档（FS / PRD / 需求文档）**绑定到指定项目或项目下的具体模块**，并拆解为当前项目下的结构化任务项与依赖 DAG：
 - 每个 FS 文档通过 `project_bind_fs` 绑定到 **整个项目**（`module: ""`）或 **指定模块**（如 `module: "order"`）；
 - 每个拆解出来的任务必须明确归属的 **项目（`projectId`）** 与 **模块（`module`）**，并在 `spec.sourceRefs` 中精确记录原文档路径、1-based 起止行号、章节标识与内容摘要哈希；
 - 后续 FS 文档发生增改删时，可通过 `/project fs sync` 自动比对原文档与已有任务，准确判定需要 **新增任务**、**更新已有任务**、**仅同步行号偏移** 或 **人工确认废弃**。
@@ -274,7 +274,7 @@ bash <插件目录>/bin/start.sh excerpt-hash docs/fs/order-export.md 42 78
    - 临时编号、**所属模块（`module`）**、标题、类型、**原文档行范围（`docPath#Lstart-Lend [section]`）**、前置依赖、核心验收标准
    - 如有需求歧义、缺失验收口径或需要用户做方案选择的未决项，**禁止臆测拍板**：除在回复中单独列出「待澄清问题（Open Questions）」外，必须调用 `mission_report_issue`（`issue_type="ba_clarification"`, `target_role="BA"`, `blocking=true`，在 `description` 中写明原文档路径/行号、已查 Wiki/代码结果与备选方案）上浮至「BA 需求澄清」中心，待澄清后再落盘对应受影响任务
    - 若指定了 `--dry-run`，到此结束不落盘。
-4. **写入 Taskboard**：用户确认后：
+4. **写入项目任务**：用户确认后：
    - 若该 FS 尚未绑定或绑定信息有更新，先调用 `project_bind_fs(projectId, docPath, module, title)` 完成绑定；
    - 逐项调用 `task_create(projectId, title, module, type, labels, spec={..., sourceRefs}, dependsOn)` 落盘；
    - 若涉及多任务复杂依赖，调用 `project_set_deps(projectId, dependencies)` 一次性校验并保存无环 DAG；
@@ -320,7 +320,7 @@ bash <插件目录>/bin/start.sh excerpt-hash docs/fs/order-export.md 42 78
 - **开发 Agent 按人员拉取并基于最新差异创建开发任务**：
   - `story_list(developer="<姓名|邮箱|userId>", pendingDiffOnly=true)`：按指定开发人员拉取待处理或有未消费增量差异的用户故事。
   - `story_get(story)` / `story_get_diff(story)`：查看完整故事与精准增量差异（`isInitial=true` 时基于全量内容拆解；`isInitial=false` 时严格基于 `pendingRevisions` / `deltaMarkdown` 的最新追加内容拆解，避免重复建单）。
-  - `story_create_dev_tasks(story, tasks=[...])`：批量创建并关联 Taskboard 开发任务（自动继承模块与开发人员、将未开始的故事自动推进为 `in_progress`，并同步更新 `devSyncedVersion`）。
+  - `story_create_dev_tasks(story, tasks=[...])`：批量创建并关联项目开发任务（自动继承模块与开发人员、将未开始的故事自动推进为 `in_progress`，并同步更新 `devSyncedVersion`）。
 
 ## /wiki 项目问答与代码查阅
 
