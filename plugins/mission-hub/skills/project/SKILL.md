@@ -27,8 +27,8 @@ description: >-
 ```json
 {
   "projectId": "<project-uuid>",
-  "name": "HK-OMS项目",
-  "repoUrl": "https://github.com/okka-oms/oms-hk.git",
+  "name": "示例项目",
+  "repoUrl": "https://github.com/example/my-project.git",
   "defaultBranch": "main",
   "updatedAt": "2026-12-06T12:00:00Z"
 }
@@ -73,6 +73,9 @@ description: >-
 /project modules [sync]
   梳理当前项目模块并展示差异。sync 或用户明确要求更新时，将有依据的变更写回项目。
 
+/project rules [add|sync]
+  查看或更新当前项目的工程/代码规则（支持读取现有规则、追加手写规则或维护多个独立规则文件）。
+
 /project analysis [需求/主题/T-xxx]
   基于已选项目的需求、工程规则与代码库做拆解分析：输出架构现状与约束、方案对比、
   风险与待澄清项、任务拆解草案（含依赖 DAG）；用户确认后可直接落盘为项目任务。
@@ -89,6 +92,28 @@ description: >-
 2. 结合项目规则、README、目录、路由、服务入口、实际调用关系、FS 与 `task_list`，按业务职责归纳模块。复用已有模块的准确名称，勿将每个文件夹都视为模块。说明写清职责、关键相对路径和直接依赖，多仓库注明所属仓库。保留人工补充的信息，对缺少依据的内容标记待核实。
 3. 对比新增、说明变更、未变和存疑项。仅在用户要求更新或执行 sync 时调用 `project_update_modules`，仅提交有依据且有变化的条目。示例参数为 `{"projectId":"<id>","modules":[{"name":"order","description":"负责订单创建与查询。入口在 src/orders，依赖库存服务。"}]}`。说明会整段替换，省略则保留，空字符串清除。疑似改名或移除单独报告，不自动改任务或 FS 归属。
 4. 写入后用 `project_list(projectId)` 回读核对并报告结果。无差异则跳过写入。权限不足时提供差异清单，说明需要项目管理员权限与 tasks:write。
+
+## 查看与更新项目工程规则（代码规则）
+
+用户要求查看、追加或新增项目代码/工程规则时采用此流程：
+
+1. 确认已选项目，先调用 `project_get_rules(projectId)` 读取当前手写规则（`conventions`）、附加规则文件（`conventionFiles`）与字节占用（`usedBytes / maxBytes`，上限 20,000 字节），避免覆盖原有约定或重复写入。
+2. 根据规则体量与主题决定写入方式：
+   - **追加到手写规则**：调用 `project_update_rules`，默认 `mode: "append"` 会以空行拼接在原有手写规则末尾，保留既有约定；仅在用户明确要求整段重写或清理时才传 `mode: "replace"`。
+   - **维护多个独立规则文件**：通过 `conventionFiles` 一次传入一个或多个 `{name, content, mode?}`（支持 `.md`、`.mdc`、`.markdown`、`.txt`、`.cursorrules`；单文件 `mode` 默认为 `"replace"`，传 `"append"` 可向已有文件末尾追加），未提及的规则文件保持不变；如需删除指定规则文件，通过 `removeFiles` 传入文件名列表。
+3. 写入要求项目管理员权限与 `tasks:write`；若权限不足，输出建议追加的规则正文与目标文件名，提示在项目设置「工程规则」页保存。写入成功后回读并向用户汇报当前已用字节数与规则文件清单。
+
+## 上传与管理项目技能（Skills，含附属脚本）
+
+用户要求通过 MCP 查看、上传或更新项目专属 Skill（包含 `SKILL.md` 及 `scripts/`、`references/` 等附属文件）时采用此流程：
+
+1. 确认已选项目，先调用 `project_list_skills(projectId)` 查看项目已有的 Skills 与附属文件清单。
+2. 读取本地目标 Skill 目录中的 `SKILL.md` 以及附属脚本/文本文件（自动跳过 `.git/`、`node_modules/` 和二进制文件；`.sh`/`.bash`/`.zsh` 或 `#!` shebang 文件设置 `executable: true`），调用 `project_upsert_skill` 上传：
+   - 整包上传/全量同步本地目录：传 `name`、`description`、`content`（`SKILL.md` 正文）、`files: [{ path, content, executable }]`，默认 `filesMode: "replace"` 整体替换附属文件。
+   - 增量更新单个脚本或删除旧脚本：传 `filesMode: "merge"` 与 `files` / `removeFiles`。
+   - 关联外部仓库或本地目录来源：传 `source`（如 `owner/repo/skills/foo` 或 `/abs/path`）。
+3. 如需移除 Skill，调用 `project_delete_skill(projectId, name)`。
+4. 写入要求项目管理员权限与 `tasks:write`；上传成功后可调用 `/project sync` 立即同步到本机 `.mission-hub/synced/skills/<name>/`。
 
 ## 执行步骤
 
