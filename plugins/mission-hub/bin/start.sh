@@ -13,6 +13,7 @@ case "$SCRIPT_DIR" in
   "${VALI_CONFIG_DIR:-$HOME/.vali}"/plugins/*|*/.vali/plugins/*) client=vali ;;
   "${CODEX_HOME:-$HOME/.codex}"/plugins/*|*/.codex/plugins/*) client=codex ;;
   "${CLAUDE_CONFIG_DIR:-$HOME/.claude}"/plugins/*|*/.claude/plugins/*) client=claude ;;
+  "${GROK_HOME:-$HOME/.grok}"/plugins/*|*/.grok/plugins/*) client=grok ;;
   "${ZCODE_CONFIG_DIR:-$HOME/.zcode}"/plugins/*|*/.zcode/plugins/*) client=zcode ;;
   "${GEMINI_CONFIG_DIR:-$HOME/.gemini/config}"/plugins/*|*/.gemini/config/plugins/*|*/.gemini/antigravity/*) client=antigravity ;;
 esac
@@ -20,6 +21,7 @@ if [[ -n "$client" ]]; then
   case "${1:-}" in
     mcp) set -- mcp "$client" ;;
     agent) export MISSION_ALIAS_CLIENT="$client" ;;
+    skills) export MISSION_SKILL_CLIENT="${MISSION_SKILL_CLIENT:-$client}" ;;
   esac
 fi
 

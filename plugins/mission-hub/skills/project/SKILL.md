@@ -77,10 +77,10 @@ description: >-
   查看或更新当前项目的工程/代码规则（支持读取现有规则、追加手写规则或维护多个独立规则文件）。
 
 /project skills <list|upload|pull|delete> ...
-  调用插件目录下的 `bash bin/start.sh skills`（Go 原生命令，经由 Taskboard MCP 传输），支持：
+  调用插件目录下的 `bash bin/start.sh skills`（Go 原生命令，经由 Taskboard MCP 传输，适配 Codex / Claude / Grok / Antigravity 反重力四大客户端），支持：
   - `list [--project <id>]`：查看项目已有 Skills 及附属文件清单；
-  - `upload <本地目录、SKILL.md 或本地 Agent Skill 名称> [--project <id>] [--name <名称>] [--files-mode replace|merge] [--dry-run]`：自动打包本地 Skill（SKILL.md + scripts/ 等全部文本文件，保留可执行权限）上传到项目 Skills；
-  - `pull <skill名称> | --all [--project <id>] [--out <目标目录，默认 .agents/skills>] [--overwrite] [--dry-run]`：从项目拉取指定单个或全部 Skills 到本地目录并还原可执行权限；
+  - `upload <本地目录、SKILL.md 或本地 Agent Skill 名称> [--project <id>] [--client codex|claude|grok|antigravity] [--name <名称>] [--files-mode replace|merge] [--dry-run]`：自动打包本地 Skill（SKILL.md + scripts/ 等全部文本文件，保留可执行权限）上传到项目 Skills；
+  - `pull <skill名称> | --all [--project <id>] [--client codex|claude|grok|antigravity|all] [--scope workspace|global] [--out <目标目录>] [--overwrite] [--dry-run]`：从项目拉取指定单个或全部 Skills 到对应客户端目录并还原可执行权限；
   - `delete <skill名称> [--project <id>]`：删除项目中的指定 Skill。
 
 /project analysis [需求/主题/T-xxx]
@@ -122,17 +122,18 @@ description: >-
 2. **打包上传本地 Agent Skill 到 Mission Hub**：
    ```bash
    bash <plugin_dir>/bin/start.sh skills upload <本地 Skill 目录、SKILL.md 或本地 Agent Skill 名称> \
-     [--project <projectId>] [--name <skill-name>] [--files-mode replace|merge] [--dry-run]
+     [--project <projectId>] [--client codex|claude|grok|antigravity] [--name <skill-name>] [--files-mode replace|merge] [--dry-run]
    ```
-   - 仅传 Skill 名称（不含 `/`）时，会自动在 `.agents/skills`、`.claude/skills`、`.cursor/skills`、`~/.agents/skills`、`~/.claude/skills`、`~/.cursor/skills`、`~/.gemini/antigravity/skills` 中查找对应目录。
+   - 仅传 Skill 名称（不含 `/`）时，会自动在 **Codex**（`.agents/skills` / `$CODEX_HOME/skills`）、**Claude**（`.claude/skills` / `$CLAUDE_CONFIG_DIR/skills`）、**Grok**（`.grok/skills` / `$GROK_HOME/skills`）、**Antigravity 反重力**（`.agents/skills` / `$GEMINI_CONFIG_DIR/skills` / `~/.gemini/antigravity/skills`）中查找对应目录。
    - 省略 `--project` 时自动按 `MISSION_PROJECT_ID` → `.mission-hub/project.json` → `~/.mission-hub/active-project.json` 解析目标项目。
    - 自动解析 `SKILL.md` frontmatter 中的 `name`/`description`，递归打包全部附属文本文件（自动跳过 `.git/`、`node_modules/`、符号链接与二进制文件），并根据原文件 `+x` 权限、`.sh/.bash/.zsh` 扩展名或 `#!` shebang 自动标记 `executable: true`，经由 MCP `project_upsert_skill` 上传。
-3. **拉取指定单个或全部项目 Skill 到本地**：
+3. **拉取指定单个或全部项目 Skill 到本地客户端**：
    ```bash
-   bash <plugin_dir>/bin/start.sh skills pull <skill-name> [--project <projectId>] [--out .agents/skills] [--overwrite] [--dry-run]
-   bash <plugin_dir>/bin/start.sh skills pull --all [--project <projectId>] [--out .agents/skills] [--overwrite]
+   bash <plugin_dir>/bin/start.sh skills pull <skill-name> [--project <projectId>] [--client codex|claude|grok|antigravity|all] [--scope workspace|global] [--out DIR] [--overwrite] [--dry-run]
+   bash <plugin_dir>/bin/start.sh skills pull --all [--project <projectId>] [--client codex|claude|grok|antigravity|all] [--scope workspace|global] [--overwrite]
    ```
-   - 经由 MCP `project_list_skills(includeContent=true)` 拉取，完整还原 `<out>/<name>/SKILL.md`、子目录脚本与可执行权限（`chmod +x`）；目标目录已存在时默认保护，传入 `--overwrite` 覆写。
+   - 不传 `--out` 时，按 `--client`（未传则自动识别当前宿主客户端）与 `--scope`（`workspace` 默认 / `global`）落盘到对应客户端的标准 Skills 目录；传 `--client all` 可一次同步到 Codex、Claude、Grok、Antigravity 全部客户端目录（自动去重）。
+   - 经由 MCP `project_list_skills(includeContent=true)` 拉取，完整还原 `<target>/<name>/SKILL.md`、子目录脚本与可执行权限（`chmod +x`）；目标目录已存在时默认保护，传入 `--overwrite` 覆写。
 4. **删除项目 Skill**：
    ```bash
    bash <plugin_dir>/bin/start.sh skills delete <skill-name> [--project <projectId>]
