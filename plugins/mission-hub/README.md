@@ -1,4 +1,4 @@
-# Mission Hub Plugin (v1.6.18)
+# Mission Hub Plugin (v1.6.19)
 
 ### 节点代码交付
 
