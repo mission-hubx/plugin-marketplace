@@ -1,4 +1,4 @@
-# Mission Hub Plugin (v1.6.19)
+# Mission Hub Plugin (v1.6.20)
 
 ### 节点代码交付
 
@@ -16,10 +16,10 @@ MISSION_EXECUTOR=codex MISSION_EXEC_BIN="$(command -v codex)" \
 MISSION_NODE_NAME="$(hostname -s)-codex-worker" MISSION_AGENT_ID="codex-$(hostname -s)-worker" \
 MISSION_NODE_CAPABILITIES=codex,code MISSION_NODE_MAX_AGENTS=1 \
 MISSION_DEFAULT_MODEL=gpt-6.3-astra MISSION_WORK_DIR="$PWD" \
-mission-agy-node -mode node-only
+mission-agent-node -mode node-only
 ```
 
-将 `mission-agy-node` 替换为本机二进制的完整路径，例如插件目录中的 `bin/mission-agy-node-darwin-arm64`。任务指定的模型优先于默认模型。
+将 `mission-agent-node` 替换为本机二进制的完整路径，例如插件目录中的 `bin/mission-agent-node-darwin-arm64`。任务指定的模型优先于默认模型。
 
 Codex、Vali、Claude、ZCode 与 Antigravity 分别注册为 `<主机名>-codex`、`<主机名>-vali`、`<主机名>-claude`、`<主机名>-zcode` 与 `<主机名>-antigravity`，按客户端和 Hub 独立缓存 ID、保留别名、每分钟发送心跳，并自动同步各自的默认模型。同一客户端的多个窗口共用该客户端的记录。Codex 可用 `MISSION_AGENT_ID`，Vali/Claude/ZCode/Antigravity 可分别用 `MISSION_VALI_AGENT_ID` / `MISSION_CLAUDE_AGENT_ID` / `MISSION_ZCODE_AGENT_ID` / `MISSION_ANTIGRAVITY_AGENT_ID` 指定同类型身份，类型不匹配时不会发送心跳。可在看板或用 `/mission agent alias <别名>` 改名。更新后请重启所有旧会话。
 
@@ -72,7 +72,7 @@ Codex 通过插件自带的本地 Go MCP 代理连接 Mission Hub。安装完成
 
 ### 浏览器授权与自动续期
 
-在对话中输入 `/mission login`（或在终端执行插件目录下的 `bash bin/start.sh auth login`，由 Go 客户端 `mission-agy-node` 驱动），本机会启动临时回环回调服务并自动打开浏览器完成 OAuth 2.1 + PKCE 授权，将 `access_token` 与 `refresh_token` 以 `0600` 权限保存到 `~/.mission-hub/credentials.json`：
+在对话中输入 `/mission login`（或在终端执行插件目录下的 `bash bin/start.sh auth login`，由 Go 客户端 `mission-agent-node` 驱动），本机会启动临时回环回调服务并自动打开浏览器完成 OAuth 2.1 + PKCE 授权，将 `access_token` 与 `refresh_token` 以 `0600` 权限保存到 `~/.mission-hub/credentials.json`：
 
 ```bash
 bash ~/.gemini/config/plugins/mission-hub/bin/start.sh auth login
@@ -175,7 +175,7 @@ Antigravity 从 `mcp_config.json`、Claude Code 从 `.mcp.json`、Codex 从 `mcp
         "MISSION_NODE_MAX_AGENTS": "2",
         "MISSION_DEFAULT_MODEL": "flash",
         "MISSION_NODE_CAPABILITIES": "antigravity,code,shell,mcp",
-        "MISSION_LOG_FILE": "/tmp/mission-agy-node.log"
+        "MISSION_LOG_FILE": "/tmp/mission-agent-node.log"
       }
     }
   }

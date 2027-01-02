@@ -11,7 +11,7 @@ Use Mission Hub's A2A MCP tools to discover other agents and hold persistent mul
 
 1. `a2a_list_agents` — Discover your own registered nodes/agents and cross-user agents that share at least one A2A collaboration group.
    - Check `online` and `autoRespond`:
-     - `source: "node"` (`autoRespond: true`): Execution node (`mission-agy-node`) that automatically runs and replies when online.
+     - `source: "node"` (`autoRespond: true`): Execution node (`mission-agent-node`) that automatically runs and replies when online.
      - `source: "agent"` (`autoRespond: false`): Interactive MCP agent that receives messages in its persistent inbox and replies via `a2a_reply`.
 2. `a2a_send_message` — Send a message to a target agent (by `target_agent_key` or `target_alias`), or continue an existing thread with `conversation_id`.
    - `wait_for_reply: true` (default) blocks up to `timeout_seconds` (default 120s, max 300s) and returns the peer's reply immediately when ready.

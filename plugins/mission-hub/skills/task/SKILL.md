@@ -78,8 +78,8 @@ description: >-
 
 # 本机集群节点运维
 /task node status|start|stop
-  检查或管理本机集群节点（mission-agy-node）：
-  - status：检查 /tmp/mission-agy-node.log 与进程在线状态；
+  检查或管理本机集群节点（mission-agent-node）：
+  - status：检查 /tmp/mission-agent-node.log 与进程在线状态；
   - start / stop：提示通过插件页启停或运行本机 bin/start.sh -mode node-only。
 ```
 

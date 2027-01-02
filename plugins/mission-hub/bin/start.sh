@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 通用启动脚本：自动识别当前操作系统与 CPU 架构，定位对应平台的 mission-agy-node 二进制。
+# 通用启动脚本：自动识别当前操作系统与 CPU 架构，定位对应平台的 mission-agent-node 二进制。
 # 若插件目录中未内置该平台二进制，会自动从 MISSION_DOWNLOAD_BASE（默认 $MISSION_HUB_URL/downloads）下载并缓存。
 set -euo pipefail
 
@@ -34,7 +34,7 @@ case "$OS" in
   darwin|linux) ;;
   mingw*|msys*|cygwin*) OS="windows" ;;
   *)
-    echo "[mission-agy-node] unsupported OS: $OS" >&2
+    echo "[mission-agent-node] unsupported OS: $OS" >&2
     exit 1
     ;;
 esac
@@ -44,7 +44,7 @@ case "$ARCH" in
   x86_64|amd64) ARCH="amd64" ;;
   arm64|aarch64) ARCH="arm64" ;;
   *)
-    echo "[mission-agy-node] unsupported arch: $ARCH" >&2
+    echo "[mission-agent-node] unsupported arch: $ARCH" >&2
     exit 1
     ;;
 esac
@@ -54,7 +54,7 @@ if [[ "$OS" == "windows" ]]; then
   EXT=".exe"
 fi
 
-BIN_NAME="mission-agy-node-${OS}-${ARCH}${EXT}"
+BIN_NAME="mission-agent-node-${OS}-${ARCH}${EXT}"
 LOCAL_BIN="${SCRIPT_DIR}/${BIN_NAME}"
 
 BASE_URL="${MISSION_DOWNLOAD_BASE:-${MISSION_HUB_URL%/}/downloads}"
@@ -134,14 +134,14 @@ if usable_bin "$LOCAL_BIN"; then
   exec "$LOCAL_BIN" "$@"
 fi
 
-CACHE_DIR="${HOME}/.cache/mission-agy-node"
+CACHE_DIR="${HOME}/.cache/mission-agent-node"
 CACHE_BIN="${CACHE_DIR}/${BIN_NAME}"
 if usable_bin "$CACHE_BIN"; then
   maybe_update_bin "$CACHE_BIN"
   exec "$CACHE_BIN" "$@"
 fi
 if ! usable_bin "$CACHE_BIN"; then
-  path_bin="$(command -v mission-agy-node || true)"
+  path_bin="$(command -v mission-agent-node || true)"
   if usable_bin "$path_bin"; then
     maybe_update_bin "$path_bin"
     exec "$path_bin" "$@"
@@ -173,7 +173,7 @@ if ! usable_bin "$CACHE_BIN"; then
   curl -fsSL "${BASE_URL}/${BIN_NAME}" -o "$TMP_BIN"
   chmod +x "$TMP_BIN"
   if ! usable_bin "$TMP_BIN"; then
-    echo "[mission-agy-node] the download does not support this plugin version" >&2
+    echo "[mission-agent-node] the download does not support this plugin version" >&2
     exit 1
   fi
   mv "$TMP_BIN" "$CACHE_BIN"
